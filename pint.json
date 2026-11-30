@@ -1,5 +1,6 @@
 {
     "preset": "laravel",
+    "exclude": ["phpstan/cache"],
     "rules": {
         "single_line_empty_body": false,
         "ordered_class_elements": true,

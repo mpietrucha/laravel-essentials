@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Mpietrucha\Laravel\Essentials\Eloquent\Casts\Attribute;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Concerns\HasUniversalMorphs;
 use Mpietrucha\Laravel\Essentials\Money\Models\Discount\Phase;
 use Mpietrucha\Laravel\Essentials\Money\Models\Discount\Quota;
 use Mpietrucha\Laravel\Essentials\Money\MoneyFactory;
@@ -26,6 +27,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  */
 class Discount extends Phase
 {
+    use HasUniversalMorphs;
+
     /**
      * @var list<string>
      */
