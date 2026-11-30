@@ -6,20 +6,23 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphs;
 use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphKey;
 
 /**
  * @implements CastsAttributes<mixed, mixed>
  *
  * @phpstan-type ModelAttributes array<string, mixed>
+ *
+ * @phpstan-import-type ModelUniversalMorphs from UniversalMorphs
  */
 class UniversalMorphKeyCast implements CastsAttributes
 {
     /**
-     * @param  list<string>  $keyNames
-     * @return array<string>
+     * @param  ModelUniversalMorphs  $keyNames
+     * @return array<string, string>
      */
-    public static function of(array $keyNames): array
+    public static function for(array $keyNames): array
     {
         return array_fill_keys($keyNames, get_called_class());
     }

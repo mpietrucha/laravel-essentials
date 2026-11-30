@@ -4,20 +4,24 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Query;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Query\Builder;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Concerns\HasUniversalMorphs;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
 use Mpietrucha\Support\Concerns\Makeable;
 
+/**
+ * @phpstan-import-type ModelUniversalMorphKeyNames from HasUniversalMorphs
+ */
 class UniversalMorphQueryBuilder extends Builder
 {
     use Makeable;
 
     /**
-     * @var list<string>
+     * @var ModelUniversalMorphKeyNames
      */
     protected array $universalMorphKeyNames = [];
 
     /**
-     * @param  list<string>  $universalMorphKeyNames
+     * @param  ModelUniversalMorphKeyNames  $universalMorphKeyNames
      */
     public function withUniversalMorphKeyNames(array $universalMorphKeyNames): static
     {

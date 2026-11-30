@@ -1,0 +1,120 @@
+<?php
+
+namespace Mpietrucha\Laravel\Essentials\Eloquent\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
+use Mpietrucha\Laravel\Essentials\Facade;
+use Mpietrucha\Support\Str;
+
+/**
+ * @phpstan-type ModelClass class-string<Model>
+ * @phpstan-type ModelUniversalMorphs list<string>
+ * @phpstan-type RepositoryCollection Collection<string, ModelUniversalMorphs>
+ * @phpstan-type ModelColumnCollection Collection<string, string>
+ */
+abstract class UniversalMorphs
+{
+    /**
+     * @var null|RepositoryCollection
+     */
+    protected static ?Collection $repository;
+
+    /**
+     * @param  ModelClass  $modelClass
+     * @return ModelUniversalMorphs
+     */
+    public static function for(string $modelClass): array
+    {
+        $universalMorphs = static::getRepository()->get($modelClass);
+
+        if (is_array($universalMorphs)) {
+            return $universalMorphs;
+        }
+
+        static::set($modelClass, $universalMorphs = static::discover($modelClass));
+
+        return $universalMorphs;
+    }
+
+    public static function flush(): void
+    {
+        static::$repository = null;
+
+        static::getRepositoryCacheKey() |> cache()->forget(...);
+    }
+
+    /**
+     * @param  ModelClass  $modelClass
+     * @param  ModelUniversalMorphs  $universalMorphs
+     */
+    public static function set(string $modelClass, array $universalMorphs): void
+    {
+        static::getRepository()->put($modelClass, $universalMorphs);
+
+        $repositoryCacheKey = static::getRepositoryCacheKey();
+
+        cache()->forever($repositoryCacheKey, static::getRepository()->all());
+    }
+
+    /**
+     * @param  ModelClass  $modelClass
+     * @return ModelUniversalMorphs
+     */
+    public static function discover(string $modelClass): array
+    {
+        $morphTypeIndicator = Str::none() |> MorphAttribute::type(...);
+
+        $columns = static::getModelColumns($modelClass);
+
+        /** @var ModelUniversalMorphs */
+        return $columns->map(static function (string $columnType, string $columnName) use ($columns, $morphTypeIndicator): ?string {
+            $morphName = Str::chopEnd($columnName, $morphTypeIndicator);
+
+            if ($morphName === $columnName) {
+                return null;
+            }
+
+            $morphKeyName = MorphAttribute::id($morphName);
+
+            return $columns->get($morphKeyName) === $columnType ? $morphName : null;
+        })->filter()->values()->all();
+    }
+
+    /**
+     * @param  ModelClass  $modelClass
+     * @return ModelColumnCollection
+     */
+    protected static function getModelColumns(string $modelClass): Collection
+    {
+        $modelFacade = Facade::for($modelClass);
+
+        $table = $modelFacade::getTable();
+
+        $columns = $modelFacade::getConnection()->getSchemaBuilder()->getColumns($table);
+
+        /** @var ModelColumnCollection */
+        return Collection::make($columns)->pluck('type_name', 'name');
+    }
+
+    protected static function getRepositoryCacheKey(): string
+    {
+        return 'eloquent:universal-morphs:repository';
+    }
+
+    /**
+     * @return RepositoryCollection
+     */
+    protected static function getRepository(): Collection
+    {
+        if (static::$repository instanceof Collection) {
+            return static::$repository;
+        }
+
+        /** @var null|array<string, ModelUniversalMorphs> */
+        $repository = static::getRepositoryCacheKey() |> cache()->get(...);
+
+        return static::$repository = Collection::make($repository);
+    }
+}

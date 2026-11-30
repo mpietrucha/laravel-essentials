@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphKeyCast;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphs;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
 use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
 use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphBelongsTo;
@@ -19,30 +20,35 @@ use Mpietrucha\Support\Instance;
 
 /**
  * @phpstan-require-extends Model
+ *
+ * @phpstan-type ModelUniversalMorphKeyNames list<string>
+ *
+ * @phpstan-import-type ModelUniversalMorphs from UniversalMorphs
  */
 trait HasUniversalMorphs
 {
     /**
-     * @return list<string>
+     * @return ModelUniversalMorphs
      */
     public function universalMorphs(): array
     {
-        if (! property_exists($this, 'universalMorphs')) {
-            return [];
+        if (property_exists($this, $universalMorphs = 'universalMorphs')) {
+            /** @var ModelUniversalMorphs */
+            return $this->$universalMorphs;
         }
 
-        /** @var list<string> */
-        return $this->universalMorphs;
+        /** @phpstan-ignore argument.type */
+        return Instance::namespace($this) |> UniversalMorphs::for(...);
     }
 
     /**
-     * @return list<string>
+     * @return ModelUniversalMorphKeyNames
      */
     public function getUniversalMorphKeyNames(): array
     {
         $universalMorphs = $this->universalMorphs();
 
-        /** @var list<string> */
+        /** @var ModelUniversalMorphKeyNames */
         return Arr::map($universalMorphs, MorphAttribute::id(...));
     }
 
@@ -148,6 +154,6 @@ trait HasUniversalMorphs
 
     protected function initializeHasUniversalMorphs(): void
     {
-        $this->getUniversalMorphKeyNames() |> UniversalMorphKeyCast::of(...) |> $this->mergeCasts(...);
+        $this->getUniversalMorphKeyNames() |> UniversalMorphKeyCast::for(...) |> $this->mergeCasts(...);
     }
 }
