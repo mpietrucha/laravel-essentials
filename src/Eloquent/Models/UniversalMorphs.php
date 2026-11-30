@@ -3,7 +3,9 @@
 namespace Mpietrucha\Laravel\Essentials\Eloquent\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
 use Mpietrucha\Laravel\Essentials\Facade;
 use Mpietrucha\Support\Str;
@@ -16,10 +18,22 @@ use Mpietrucha\Support\Str;
  */
 abstract class UniversalMorphs
 {
+    protected static bool $discovering = false;
+
     /**
      * @var null|RepositoryCollection
      */
-    protected static ?Collection $repository;
+    protected static ?Collection $repository = null;
+
+    public static function discovering(): bool
+    {
+        return static::$discovering;
+    }
+
+    public static function flushAfterMigrations(): void
+    {
+        Event::listen(MigrationsEnded::class, static::flush(...));
+    }
 
     /**
      * @param  ModelClass  $modelClass
@@ -33,7 +47,15 @@ abstract class UniversalMorphs
             return $universalMorphs;
         }
 
-        static::set($modelClass, $universalMorphs = static::discover($modelClass));
+        static::$discovering = true;
+
+        try {
+            $universalMorphs = static::discover($modelClass);
+        } finally {
+            static::$discovering = false;
+        }
+
+        static::set($modelClass, $universalMorphs);
 
         return $universalMorphs;
     }
@@ -62,7 +84,7 @@ abstract class UniversalMorphs
      * @param  ModelClass  $modelClass
      * @return ModelUniversalMorphs
      */
-    public static function discover(string $modelClass): array
+    protected static function discover(string $modelClass): array
     {
         $morphTypeIndicator = Str::none() |> MorphAttribute::type(...);
 

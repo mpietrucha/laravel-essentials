@@ -154,6 +154,10 @@ trait HasUniversalMorphs
 
     protected function initializeHasUniversalMorphs(): void
     {
+        if (UniversalMorphs::discovering()) {
+            return;
+        }
+
         $this->getUniversalMorphKeyNames() |> UniversalMorphKeyCast::for(...) |> $this->mergeCasts(...);
     }
 }
