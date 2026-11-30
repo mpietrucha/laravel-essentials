@@ -18,7 +18,7 @@ use Mpietrucha\Laravel\Essentials\Money\Models\Discount\Quota;
 use Mpietrucha\Laravel\Essentials\Money\MoneyFactory;
 use Mpietrucha\Support\Arr;
 use Mpietrucha\Support\Instance;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
 
 /**
  * @property null|string $price
@@ -362,7 +362,7 @@ class Discount extends Phase
         }
 
         /** @phpstan-ignore method.notFound */
-        $activities = $discountable->activities();
+        $activities = $discountable->activitiesAsSubject();
 
         /** @var Relation<Model, Model, Model> $activities */
         $activity = $activities
@@ -375,8 +375,8 @@ class Discount extends Phase
             return null;
         }
 
-        /** @phpstan-ignore method.notFound, argument.type */
-        return $activity->getExtraProperty('attributes', []) |> $discountable->newFromBuilder(...);
+        /** @phpstan-ignore property.notFound, method.nonObject, argument.type */
+        return $activity->attribute_changes?->get('attributes', []) |> $discountable->newFromBuilder(...);
     }
 
     protected static function booted(): void

@@ -12,7 +12,7 @@ use Mpietrucha\Support\Filesystem;
 use Mpietrucha\Support\Finder;
 use Mpietrucha\Support\Instance;
 use Mpietrucha\Support\Str;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
 
 /**
  * @phpstan-type ModelDirectories null|array<string>
