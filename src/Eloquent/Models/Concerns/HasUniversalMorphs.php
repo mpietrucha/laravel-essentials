@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphKeyCast;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
 use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
@@ -37,7 +38,7 @@ trait HasUniversalMorphs
     /**
      * @return list<string>
      */
-    public function getUniversalMorphKeys(): array
+    public function getUniversalMorphKeyNames(): array
     {
         $universalMorphs = $this->universalMorphs();
 
@@ -45,19 +46,19 @@ trait HasUniversalMorphs
         return Arr::map($universalMorphs, MorphAttribute::id(...));
     }
 
-    public function getUniversalMorphName(string $key): ?string
+    public function getUniversalMorphName(string $keyName): ?string
     {
-        $column = ColumnQualifier::column($key);
+        $column = ColumnQualifier::column($keyName);
 
         return Arr::first(
             $this->universalMorphs(),
-            static fn (string $name): bool => MorphAttribute::id($name) === $column,
+            static fn (string $morphName): bool => MorphAttribute::id($morphName) === $column,
         );
     }
 
-    public function hasUniversalMorphKey(string $key): bool
+    public function hasUniversalMorphKeyName(string $keyName): bool
     {
-        return $this->getUniversalMorphName($key) |> is_string(...);
+        return $this->getUniversalMorphName($keyName) |> is_string(...);
     }
 
     protected function newBaseQueryBuilder(): UniversalMorphQueryBuilder
@@ -70,7 +71,7 @@ trait HasUniversalMorphs
             $connection->getPostProcessor(),
         );
 
-        return $this->getUniversalMorphKeys() |> $queryBuilder->withUniversalMorphKeys(...);
+        return $this->getUniversalMorphKeyNames() |> $queryBuilder->withUniversalMorphKeyNames(...);
     }
 
     /**
@@ -83,7 +84,7 @@ trait HasUniversalMorphs
      */
     protected function newMorphOne(Builder $builder, Model $parentModel, mixed $type, mixed $id, mixed $localKey): MorphOne
     {
-        if (! static::usesUniversalMorphKey($builder, $id)) {
+        if (! static::usesUniversalMorphKeyName($builder, $id)) {
             return parent::newMorphOne($builder, $parentModel, $type, $id, $localKey);
         }
 
@@ -100,7 +101,7 @@ trait HasUniversalMorphs
      */
     protected function newMorphMany(Builder $builder, Model $parentModel, mixed $type, mixed $id, mixed $localKey): MorphMany
     {
-        if (! static::usesUniversalMorphKey($builder, $id)) {
+        if (! static::usesUniversalMorphKeyName($builder, $id)) {
             return parent::newMorphMany($builder, $parentModel, $type, $id, $localKey);
         }
 
@@ -133,15 +134,20 @@ trait HasUniversalMorphs
      *
      * @param  Builder<TRelatedModel>  $builder
      */
-    protected static function usesUniversalMorphKey(Builder $builder, string $key): bool
+    protected static function usesUniversalMorphKeyName(Builder $builder, string $keyName): bool
     {
-        $traits = Instance::traits($model = $builder->getModel());
+        $modelTraits = Instance::traits($model = $builder->getModel());
 
-        if ($traits->doesntContain(__TRAIT__)) {
+        if ($modelTraits->doesntContain(__TRAIT__)) {
             return false;
         }
 
         /** @var bool */
-        return $model->hasUniversalMorphKey($key); /** @phpstan-ignore method.notFound */
+        return $model->hasUniversalMorphKeyName($keyName); /** @phpstan-ignore method.notFound */
+    }
+
+    protected function initializeHasUniversalMorphs(): void
+    {
+        $this->getUniversalMorphKeyNames() |> UniversalMorphKeyCast::of(...) |> $this->mergeCasts(...);
     }
 }

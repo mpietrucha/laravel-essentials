@@ -9,7 +9,7 @@ use Illuminate\Database\Query\Grammars\PostgresGrammar;
 use Illuminate\Database\Query\Grammars\SqlServerGrammar;
 use Mpietrucha\Support\Concerns\Makeable;
 
-class UniversalMorphKeyExpression implements Expression
+class UniversalMorphOwnerKeyExpression implements Expression
 {
     use Makeable;
 

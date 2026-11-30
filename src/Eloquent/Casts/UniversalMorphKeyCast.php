@@ -6,7 +6,7 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
-use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
+use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphKey;
 
 /**
  * @implements CastsAttributes<mixed, mixed>
@@ -16,11 +16,20 @@ use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
 class UniversalMorphKeyCast implements CastsAttributes
 {
     /**
+     * @param  list<string>  $keyNames
+     * @return array<string>
+     */
+    public static function of(array $keyNames): array
+    {
+        return array_fill_keys($keyNames, get_called_class());
+    }
+
+    /**
      * @param  ModelAttributes  $attributes
      */
     public function get(Model $model, string $key, mixed $value, array $attributes): mixed
     {
-        return UniversalMorphQueryBuilder::normalizeUniversalMorphKey($value);
+        return UniversalMorphKey::normalize($value);
     }
 
     /**
@@ -28,6 +37,6 @@ class UniversalMorphKeyCast implements CastsAttributes
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): mixed
     {
-        return UniversalMorphQueryBuilder::normalizeUniversalMorphKey($value);
+        return UniversalMorphKey::normalize($value);
     }
 }

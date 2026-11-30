@@ -16,7 +16,7 @@ class UniversalMorphForeignKeyExpression implements Expression
 {
     use Makeable;
 
-    public function __construct(protected string $foreignKey, protected string $morphType, protected Model $relatedModel)
+    public function __construct(protected string $foreignKey, protected string $morphType, protected Model $model)
     {
     }
 
@@ -30,7 +30,7 @@ class UniversalMorphForeignKeyExpression implements Expression
             return $foreignKey;
         }
 
-        $morphClass = $this->relatedModel->getMorphClass() |> $grammar->escape(...);
+        $morphClass = $this->model->getMorphClass() |> $grammar->escape(...);
 
         $morphType = $this->morphType |> $grammar->wrap(...);
 
@@ -43,17 +43,17 @@ class UniversalMorphForeignKeyExpression implements Expression
             return null;
         }
 
-        $relatedModelKeyType = $this->relatedModel->getKeyType();
+        $modelKeyType = $this->model->getKeyType();
 
-        if ($relatedModelKeyType === 'int' || $relatedModelKeyType === 'integer') {
+        if ($modelKeyType === 'int' || $modelKeyType === 'integer') {
             return 'bigint';
         }
 
-        $relatedModelTraits = $this->relatedModel |> Instance::traits(...);
+        $modelTraits = $this->model |> Instance::traits(...);
 
         return match (true) {
-            $relatedModelTraits->contains(HasUlids::class) => $isPostgresGrammar ? 'char(26)' : 'nchar(26)',
-            $relatedModelTraits->contains(HasUuids::class) => $isPostgresGrammar ? 'uuid' : 'uniqueidentifier',
+            $modelTraits->contains(HasUlids::class) => $isPostgresGrammar ? 'char(26)' : 'nchar(26)',
+            $modelTraits->contains(HasUuids::class) => $isPostgresGrammar ? 'uuid' : 'uniqueidentifier',
             default => null,
         };
     }

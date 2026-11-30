@@ -5,8 +5,9 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Relations\Concerns;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOneOrMany;
-use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphKeyExpression;
-use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
+use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphForeignKeyExpression;
+use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphOwnerKeyExpression;
+use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphKey;
 use Mpietrucha\Support\Arr;
 
 /**
@@ -16,9 +17,7 @@ trait SupportsUniversalMorphs
 {
     public function getParentKey(): mixed
     {
-        $parentKey = parent::getParentKey();
-
-        return UniversalMorphQueryBuilder::normalizeUniversalMorphKey($parentKey);
+        return parent::getParentKey() |> UniversalMorphKey::normalize(...);
     }
 
     /**
@@ -38,32 +37,41 @@ trait SupportsUniversalMorphs
                 return $where;
             }
 
-            if (Arr::get($where, $first = 'first') !== $parentKeyName) {
+            $replaceKey = match ($parentKeyName) {
+                Arr::get($where, $replaceKey = 'first') => $replaceKey,
+                default => null,
+            };
+
+            if ($replaceKey === null) {
                 return $where;
             }
 
-            Arr::set($where, $first, UniversalMorphKeyExpression::make($parentKeyName));
+            Arr::set($where, $replaceKey, UniversalMorphOwnerKeyExpression::make($parentKeyName));
 
             return $where;
         });
 
+        $builder->whereColumn($this->getUniversalMorphForeignKeyExpression($builder), $parentKeyName);
+
         return $builder;
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $builder
+     */
+    protected function getUniversalMorphForeignKeyExpression(Builder $builder): UniversalMorphForeignKeyExpression
+    {
+        $foreignKeyName = $this->getForeignKeyName() |> $builder->qualifyColumn(...);
+
+        $morphType = $this->getMorphType() |> $builder->qualifyColumn(...);
+
+        return UniversalMorphForeignKeyExpression::make($foreignKeyName, $morphType, $this->parent);
     }
 
     protected function whereInMethod(Model $model, mixed $key): string
     {
         return 'whereIn';
-    }
-
-    /**
-     * @param  list<Model>  $models
-     * @return array<mixed>
-     */
-    protected function getKeys(array $models, mixed $key = null): array
-    {
-        /** @phpstan-ignore argument.type */
-        $keys = parent::getKeys($models, $key);
-
-        return UniversalMorphQueryBuilder::normalizeUniversalMorphKeys($keys);
     }
 }

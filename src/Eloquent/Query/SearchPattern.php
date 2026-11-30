@@ -13,11 +13,11 @@ abstract class SearchPattern
 
     public static function startsWith(string $search): string
     {
-        return sprintf('%%%s', $search);
+        return sprintf('%s%%', $search);
     }
 
     public static function endsWith(string $search): string
     {
-        return sprintf('%s%%', $search);
+        return sprintf('%%%s', $search);
     }
 }
