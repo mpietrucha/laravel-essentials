@@ -8,6 +8,9 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
 use Mpietrucha\Support\Str;
 
+/**
+ * @internal
+ */
 trait InteractsWithQuery
 {
     public function updateColumn(string $column, mixed $value): int

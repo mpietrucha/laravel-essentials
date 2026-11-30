@@ -3,16 +3,17 @@
 namespace Mpietrucha\Laravel\Essentials\Mixins;
 
 use Illuminate\Database\Schema\Blueprint;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
 
 /**
  * @phpstan-require-extends Blueprint
  */
 trait BlueprintMixin
 {
-    public function mixedMorphs(string $name, ?string $index = null, bool $nullable = false): void
+    public function universalMorphs(string $name, ?string $index = null, bool $nullable = false): void
     {
-        $id = sprintf('%s_id', $name);
-        $type = sprintf('%s_type', $name);
+        $type = MorphAttribute::type($name);
+        $id = MorphAttribute::id($name);
 
         $this->string($type)->nullable($nullable);
         $this->string($id, 36)->nullable($nullable);
@@ -20,8 +21,8 @@ trait BlueprintMixin
         $this->index([$type, $id], $index);
     }
 
-    public function nullableMixedMorphs(string $name, ?string $index = null): void
+    public function nullableUniversalMorphs(string $name, ?string $index = null): void
     {
-        $this->mixedMorphs($name, $index, true);
+        $this->universalMorphs($name, $index, true);
     }
 }

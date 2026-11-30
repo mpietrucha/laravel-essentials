@@ -30,7 +30,7 @@ return new class extends Migration
             $table->decimal('price', 10, 2)->nullable();
             $table->unsignedTinyInteger('discount_percentage')->nullable();
 
-            Discount::getMorphName() |> $table->mixedMorphs(...);
+            Discount::getMorphName() |> $table->universalMorphs(...);
 
             self::timestamps($table);
         });
