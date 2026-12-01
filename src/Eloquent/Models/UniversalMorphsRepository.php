@@ -2,11 +2,9 @@
 
 namespace Mpietrucha\Laravel\Essentials\Eloquent\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
-use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
 use Mpietrucha\Laravel\Essentials\Facade;
 use Mpietrucha\Support\Str;
 
@@ -16,7 +14,7 @@ use Mpietrucha\Support\Str;
  * @phpstan-type RepositoryCollection Collection<string, ModelUniversalMorphs>
  * @phpstan-type ModelColumnCollection Collection<string, string>
  */
-abstract class UniversalMorphs
+abstract class UniversalMorphsRepository
 {
     protected static bool $discovering = false;
 
@@ -30,9 +28,19 @@ abstract class UniversalMorphs
         return static::$discovering;
     }
 
-    public static function flushAfterMigrations(): void
+    /**
+     * @param  ModelClass  $modelClass
+     * @return ModelUniversalMorphs
+     */
+    public static function discover(string $modelClass): array
     {
-        Event::listen(MigrationsEnded::class, static::flush(...));
+        static::$discovering = true;
+
+        try {
+            return static::discoverModelUniversalMorphs($modelClass);
+        } finally {
+            static::$discovering = false;
+        }
     }
 
     /**
@@ -47,24 +55,9 @@ abstract class UniversalMorphs
             return $universalMorphs;
         }
 
-        static::$discovering = true;
-
-        try {
-            $universalMorphs = static::discover($modelClass);
-        } finally {
-            static::$discovering = false;
-        }
-
-        static::set($modelClass, $universalMorphs);
+        static::set($modelClass, $universalMorphs = static::discover($modelClass));
 
         return $universalMorphs;
-    }
-
-    public static function flush(): void
-    {
-        static::$repository = null;
-
-        static::getRepositoryCacheKey() |> cache()->forget(...);
     }
 
     /**
@@ -80,11 +73,28 @@ abstract class UniversalMorphs
         cache()->forever($repositoryCacheKey, static::getRepository()->all());
     }
 
+    public static function flush(): void
+    {
+        static::$repository = null;
+
+        static::getRepositoryCacheKey() |> cache()->forget(...);
+    }
+
+    public static function flushAfterMigrations(): void
+    {
+        Event::listen(MigrationsEnded::class, static::flush(...));
+    }
+
+    protected static function getRepositoryCacheKey(): string
+    {
+        return 'eloquent:universal-morphs:repository';
+    }
+
     /**
      * @param  ModelClass  $modelClass
      * @return ModelUniversalMorphs
      */
-    protected static function discover(string $modelClass): array
+    protected static function discoverModelUniversalMorphs(string $modelClass): array
     {
         $morphTypeIndicator = Str::none() |> MorphAttribute::type(...);
 
@@ -118,11 +128,6 @@ abstract class UniversalMorphs
 
         /** @var ModelColumnCollection */
         return Collection::make($columns)->pluck('type_name', 'name');
-    }
-
-    protected static function getRepositoryCacheKey(): string
-    {
-        return 'eloquent:universal-morphs:repository';
     }
 
     /**

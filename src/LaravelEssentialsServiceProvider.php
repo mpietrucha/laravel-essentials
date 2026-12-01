@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Mpietrucha\Laravel\Essentials\Auth\CachedEloquentUserProvider;
 use Mpietrucha\Laravel\Essentials\Console\Commands\GenerateIdeHelpers;
 use Mpietrucha\Laravel\Essentials\Console\Commands\Lint;
-use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphs;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphsRepository;
 use Mpietrucha\Laravel\Essentials\Mixins\BlueprintMixin;
 use Mpietrucha\Laravel\Essentials\Mixins\Console\Commands\ClearMixinCache;
 use Mpietrucha\Laravel\Essentials\Mixins\Console\Commands\GenerateMixinAnalyzers;
@@ -80,7 +80,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
         $this->extendCacheClearedCommand();
         $this->extendEloquentUserProvider();
 
-        UniversalMorphs::flushAfterMigrations();
+        UniversalMorphsRepository::flushAfterMigrations();
     }
 
     public function packageBooted(): void

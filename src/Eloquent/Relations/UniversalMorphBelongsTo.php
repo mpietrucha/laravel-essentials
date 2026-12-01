@@ -5,9 +5,8 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Relations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphForeignKeyExpression;
-use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphOwnerKeyExpression;
-use Mpietrucha\Support\Arr;
+use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphExpression;
+use Mpietrucha\Laravel\Essentials\Eloquent\Relations\Concerns\AppliesUniversalMorphExpression;
 
 /**
  * @template TRelatedModel of Model
@@ -17,6 +16,8 @@ use Mpietrucha\Support\Arr;
  */
 class UniversalMorphBelongsTo extends BelongsTo
 {
+    use AppliesUniversalMorphExpression;
+
     /**
      * @param  Builder<TRelatedModel>  $builder
      * @param  TDeclaringModel  $childModel
@@ -36,42 +37,15 @@ class UniversalMorphBelongsTo extends BelongsTo
     {
         $builder = parent::getRelationExistenceQuery($builder, $parentBuilder, $columns);
 
-        $ownerKeyName = $this->ownerKey |> $builder->qualifyColumn(...);
+        $expression = UniversalMorphExpression::make(
+            $this->related,
+            $this->ownerKey |> $builder->qualifyColumn(...),
+            $this->getQualifiedForeignKeyName(),
+            $this->morphType |> $this->child->qualifyColumn(...),
+        );
 
-        $baseBuilder = $builder->getQuery();
-
-        /** @phpstan-ignore argument.type */
-        $baseBuilder->wheres = Arr::map($baseBuilder->wheres, static function (array $where) use ($ownerKeyName): array {
-            if (Arr::get($where, 'type') !== 'Column') {
-                return $where;
-            }
-
-            $replaceKey = match ($ownerKeyName) {
-                Arr::get($where, $replaceKey = 'first') => $replaceKey,
-                Arr::get($where, $replaceKey = 'second') => $replaceKey,
-                default => null,
-            };
-
-            if ($replaceKey === null) {
-                return $where;
-            }
-
-            Arr::set($where, $replaceKey, UniversalMorphOwnerKeyExpression::make($ownerKeyName));
-
-            return $where;
-        });
-
-        $builder->whereColumn($this->getUniversalMorphForeignKeyExpression(), $ownerKeyName);
+        static::applyUniversalMorphExpression($builder->getQuery(), $expression);
 
         return $builder;
-    }
-
-    protected function getUniversalMorphForeignKeyExpression(): UniversalMorphForeignKeyExpression
-    {
-        $foreignKeyName = $this->getQualifiedForeignKeyName();
-
-        $morphType = $this->morphType |> $this->child->qualifyColumn(...);
-
-        return UniversalMorphForeignKeyExpression::make($foreignKeyName, $morphType, $this->related);
     }
 }

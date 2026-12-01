@@ -2,9 +2,9 @@
 
 namespace Mpietrucha\Laravel\Essentials\Money\Models\Discount\Concerns;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @phpstan-require-extends Model

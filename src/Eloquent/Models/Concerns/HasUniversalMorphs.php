@@ -5,17 +5,21 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Models\Concerns;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphKeyCast;
-use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
-use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphs;
+use Illuminate\Support\Arr;
+use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphCast;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphRepository;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphsRepository;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
 use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
-use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphBelongsTo;
-use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphMany;
-use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphOne;
-use Mpietrucha\Support\Arr;
+use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphBelongsTo;
+use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphHasManyThrough;
+use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphHasOneThrough;
+use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphMany;
+use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphOne;
 use Mpietrucha\Support\Instance;
 
 /**
@@ -23,7 +27,7 @@ use Mpietrucha\Support\Instance;
  *
  * @phpstan-type ModelUniversalMorphKeyNames list<string>
  *
- * @phpstan-import-type ModelUniversalMorphs from UniversalMorphs
+ * @phpstan-import-type ModelUniversalMorphs from UniversalMorphRepository
  */
 trait HasUniversalMorphs
 {
@@ -37,8 +41,7 @@ trait HasUniversalMorphs
             return $this->$universalMorphs;
         }
 
-        /** @phpstan-ignore argument.type */
-        return Instance::namespace($this) |> UniversalMorphs::for(...);
+        return get_called_class() |> UniversalMorphRepository::for(...);
     }
 
     /**
@@ -71,13 +74,13 @@ trait HasUniversalMorphs
     {
         $connection = $this->getConnection();
 
-        $queryBuilder = UniversalMorphQueryBuilder::make(
+        $builder = UniversalMorphQueryBuilder::make(
             $connection,
             $connection->getQueryGrammar(),
             $connection->getPostProcessor(),
         );
 
-        return $this->getUniversalMorphKeyNames() |> $queryBuilder->withUniversalMorphKeyNames(...);
+        return $this->getUniversalMorphKeyNames() |> $builder->withUniversalMorphKeyNames(...);
     }
 
     /**
@@ -90,7 +93,9 @@ trait HasUniversalMorphs
      */
     protected function newMorphOne(Builder $builder, Model $parentModel, mixed $type, mixed $id, mixed $localKey): MorphOne
     {
-        if (! static::usesUniversalMorphKeyName($builder, $id)) {
+        $morphType = static::getUniversalMorphType($builder->getModel(), $id);
+
+        if ($morphType === null) {
             return parent::newMorphOne($builder, $parentModel, $type, $id, $localKey);
         }
 
@@ -107,7 +112,9 @@ trait HasUniversalMorphs
      */
     protected function newMorphMany(Builder $builder, Model $parentModel, mixed $type, mixed $id, mixed $localKey): MorphMany
     {
-        if (! static::usesUniversalMorphKeyName($builder, $id)) {
+        $morphType = static::getUniversalMorphType($builder->getModel(), $id);
+
+        if ($morphType === null) {
             return parent::newMorphMany($builder, $parentModel, $type, $id, $localKey);
         }
 
@@ -124,40 +131,82 @@ trait HasUniversalMorphs
      */
     protected function newBelongsTo(Builder $builder, Model $childModel, mixed $foreignKey, mixed $ownerKey, mixed $relation): BelongsTo
     {
-        $morphName = $this->getUniversalMorphName($foreignKey);
+        $morphType = static::getUniversalMorphType($this, $foreignKey);
 
-        if ($morphName === null) {
+        if ($morphType === null) {
             return parent::newBelongsTo($builder, $childModel, $foreignKey, $ownerKey, $relation);
         }
-
-        $morphType = MorphAttribute::type($morphName);
 
         return new UniversalMorphBelongsTo($builder, $childModel, $foreignKey, $ownerKey, $relation, $morphType);
     }
 
     /**
      * @template TRelatedModel of Model
+     * @template TIntermediateModel of Model
+     * @template TDeclaringModel of Model
      *
      * @param  Builder<TRelatedModel>  $builder
+     * @param  TDeclaringModel  $farParentModel
+     * @param  TIntermediateModel  $throughParentModel
+     * @return HasManyThrough<TRelatedModel, TIntermediateModel, TDeclaringModel>
      */
-    protected static function usesUniversalMorphKeyName(Builder $builder, string $keyName): bool
+    protected function newHasManyThrough(Builder $builder, Model $farParentModel, Model $throughParentModel, mixed $firstKey, mixed $secondKey, mixed $localKey, mixed $secondLocalKey): HasManyThrough
     {
-        $modelTraits = Instance::traits($model = $builder->getModel());
+        $firstMorphType = static::getUniversalMorphType($throughParentModel, $firstKey);
 
-        if ($modelTraits->doesntContain(__TRAIT__)) {
-            return false;
+        $secondMorphType = static::getUniversalMorphType($builder->getModel(), $secondKey);
+
+        if ($firstMorphType === null && $secondMorphType === null) {
+            return parent::newHasManyThrough($builder, $farParentModel, $throughParentModel, $firstKey, $secondKey, $localKey, $secondLocalKey);
         }
 
-        /** @var bool */
-        return $model->hasUniversalMorphKeyName($keyName); /** @phpstan-ignore method.notFound */
+        return new UniversalMorphHasManyThrough($builder, $farParentModel, $throughParentModel, $firstKey, $secondKey, $localKey, $secondLocalKey, $firstMorphType, $secondMorphType);
+    }
+
+    /**
+     * @template TRelatedModel of Model
+     * @template TIntermediateModel of Model
+     * @template TDeclaringModel of Model
+     *
+     * @param  Builder<TRelatedModel>  $builder
+     * @param  TDeclaringModel  $farParentModel
+     * @param  TIntermediateModel  $throughParentModel
+     * @return HasOneThrough<TRelatedModel, TIntermediateModel, TDeclaringModel>
+     */
+    protected function newHasOneThrough(Builder $builder, Model $farParentModel, Model $throughParentModel, mixed $firstKey, mixed $secondKey, mixed $localKey, mixed $secondLocalKey): HasOneThrough
+    {
+        $firstMorphType = static::getUniversalMorphType($throughParentModel, $firstKey);
+
+        $secondMorphType = static::getUniversalMorphType($builder->getModel(), $secondKey);
+
+        if ($firstMorphType === null && $secondMorphType === null) {
+            return parent::newHasOneThrough($builder, $farParentModel, $throughParentModel, $firstKey, $secondKey, $localKey, $secondLocalKey);
+        }
+
+        return new UniversalMorphHasOneThrough($builder, $farParentModel, $throughParentModel, $firstKey, $secondKey, $localKey, $secondLocalKey, $firstMorphType, $secondMorphType);
+    }
+
+    protected static function getUniversalMorphType(Model $model, string $keyName): ?string
+    {
+        if (Instance::traits($model)->doesntContain(__TRAIT__)) {
+            return null;
+        }
+
+        /** @var null|string $morphName */
+        $morphName = $model->getUniversalMorphName($keyName); /** @phpstan-ignore method.notFound */
+        if ($morphName === null) {
+            return null;
+        }
+
+        return MorphAttribute::type($morphName);
     }
 
     protected function initializeHasUniversalMorphs(): void
     {
-        if (UniversalMorphs::discovering()) {
+        if (UniversalMorphsRepository::discovering()) {
             return;
         }
 
-        $this->getUniversalMorphKeyNames() |> UniversalMorphKeyCast::for(...) |> $this->mergeCasts(...);
+        $this->getUniversalMorphKeyNames() |> UniversalMorphCast::for(...) |> $this->mergeCasts(...);
     }
 }

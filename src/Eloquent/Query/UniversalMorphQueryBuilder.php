@@ -6,6 +6,7 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Query\Builder;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\Concerns\HasUniversalMorphs;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
+use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Casts\UniversalMorphCast;
 use Mpietrucha\Support\Concerns\Makeable;
 
 /**
@@ -48,7 +49,7 @@ class UniversalMorphQueryBuilder extends Builder
         /** @phpstan-ignore-next-line */
         [$value, $operator] = $this->prepareValueAndOperator($value, $operator, func_num_args() === 2);
 
-        $value = UniversalMorphKey::normalize($value);
+        $value = UniversalMorphCast::getValue($value);
 
         return parent::where($column, $operator, $value, $boolean);
     }
@@ -62,7 +63,7 @@ class UniversalMorphQueryBuilder extends Builder
         $values = match (false) {
             $this->isUniversalMorphKeyName($column),
             is_array($values) => $values,
-            default => UniversalMorphKey::normalizeMany($values),
+            default => UniversalMorphCast::getValues($values),
         };
 
         return parent::whereIn($column, $values, $boolean, $not);
