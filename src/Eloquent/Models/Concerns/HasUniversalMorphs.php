@@ -25,9 +25,8 @@ use Mpietrucha\Support\Instance;
 /**
  * @phpstan-require-extends Model
  *
+ * @phpstan-type ModelUniversalMorphs list<string>
  * @phpstan-type ModelUniversalMorphKeyNames list<string>
- *
- * @phpstan-import-type ModelUniversalMorphs from UniversalMorphsRepository
  */
 trait HasUniversalMorphs
 {
@@ -84,14 +83,6 @@ trait HasUniversalMorphs
         return $this->getUniversalMorphKeyNames() |> $builder->withUniversalMorphKeyNames(...);
     }
 
-    /**
-     * @template TRelatedModel of Model
-     * @template TDeclaringModel of Model
-     *
-     * @param  Builder<TRelatedModel>  $builder
-     * @param  TDeclaringModel  $parentModel
-     * @return MorphOne<TRelatedModel, TDeclaringModel>
-     */
     protected function newMorphOne(Builder $builder, Model $parentModel, mixed $type, mixed $id, mixed $localKey): MorphOne
     {
         $morphType = static::getUniversalMorphType($builder->getModel(), $id);
@@ -103,14 +94,6 @@ trait HasUniversalMorphs
         return new UniversalMorphOne($builder, $parentModel, $type, $id, $localKey);
     }
 
-    /**
-     * @template TRelatedModel of Model
-     * @template TDeclaringModel of Model
-     *
-     * @param  Builder<TRelatedModel>  $builder
-     * @param  TDeclaringModel  $parentModel
-     * @return MorphMany<TRelatedModel, TDeclaringModel>
-     */
     protected function newMorphMany(Builder $builder, Model $parentModel, mixed $type, mixed $id, mixed $localKey): MorphMany
     {
         $morphType = static::getUniversalMorphType($builder->getModel(), $id);
@@ -122,14 +105,6 @@ trait HasUniversalMorphs
         return new UniversalMorphMany($builder, $parentModel, $type, $id, $localKey);
     }
 
-    /**
-     * @template TRelatedModel of Model
-     * @template TDeclaringModel of Model
-     *
-     * @param  Builder<TRelatedModel>  $builder
-     * @param  TDeclaringModel  $childModel
-     * @return BelongsTo<TRelatedModel, TDeclaringModel>
-     */
     protected function newBelongsTo(Builder $builder, Model $childModel, mixed $foreignKey, mixed $ownerKey, mixed $relation): BelongsTo
     {
         $morphType = static::getUniversalMorphType($this, $foreignKey);
@@ -141,16 +116,6 @@ trait HasUniversalMorphs
         return new UniversalMorphBelongsTo($builder, $childModel, $foreignKey, $ownerKey, $relation, $morphType);
     }
 
-    /**
-     * @template TRelatedModel of Model
-     * @template TIntermediateModel of Model
-     * @template TDeclaringModel of Model
-     *
-     * @param  Builder<TRelatedModel>  $builder
-     * @param  TDeclaringModel  $farParentModel
-     * @param  TIntermediateModel  $throughParentModel
-     * @return HasManyThrough<TRelatedModel, TIntermediateModel, TDeclaringModel>
-     */
     protected function newHasManyThrough(Builder $builder, Model $farParentModel, Model $throughParentModel, mixed $firstKey, mixed $secondKey, mixed $localKey, mixed $secondLocalKey): HasManyThrough
     {
         $firstMorphType = static::getUniversalMorphType($throughParentModel, $firstKey);
@@ -164,16 +129,6 @@ trait HasUniversalMorphs
         return new UniversalMorphHasManyThrough($builder, $farParentModel, $throughParentModel, $firstKey, $secondKey, $localKey, $secondLocalKey, $firstMorphType, $secondMorphType);
     }
 
-    /**
-     * @template TRelatedModel of Model
-     * @template TIntermediateModel of Model
-     * @template TDeclaringModel of Model
-     *
-     * @param  Builder<TRelatedModel>  $builder
-     * @param  TDeclaringModel  $farParentModel
-     * @param  TIntermediateModel  $throughParentModel
-     * @return HasOneThrough<TRelatedModel, TIntermediateModel, TDeclaringModel>
-     */
     protected function newHasOneThrough(Builder $builder, Model $farParentModel, Model $throughParentModel, mixed $firstKey, mixed $secondKey, mixed $localKey, mixed $secondLocalKey): HasOneThrough
     {
         $firstMorphType = static::getUniversalMorphType($throughParentModel, $firstKey);

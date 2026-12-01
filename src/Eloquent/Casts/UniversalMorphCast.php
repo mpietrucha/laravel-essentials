@@ -17,12 +17,12 @@ use Mpietrucha\Support\Arr;
 class UniversalMorphCast implements CastsAttributes
 {
     /**
-     * @param  ModelUniversalMorphKeyNames  $universalMorphs
+     * @param  ModelUniversalMorphKeyNames  $universalMorphKeyNames
      * @return array<string, class-string<static>>
      */
-    public static function for(array $universalMorphs): array
+    public static function for(array $universalMorphKeyNames): array
     {
-        return array_fill_keys($universalMorphs, get_called_class());
+        return array_fill_keys($universalMorphKeyNames, get_called_class());
     }
 
     public static function getValue(mixed $value): mixed

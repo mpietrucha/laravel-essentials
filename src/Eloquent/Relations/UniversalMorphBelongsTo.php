@@ -27,12 +27,6 @@ class UniversalMorphBelongsTo extends BelongsTo
         parent::__construct($builder, $childModel, $foreignKey, $ownerKey, $relationName);
     }
 
-    /**
-     * @param  Builder<TRelatedModel>  $builder
-     * @param  Builder<TDeclaringModel>  $parentBuilder
-     * @param  array<int, string>|string  $columns
-     * @return Builder<TRelatedModel>
-     */
     public function getRelationExistenceQuery(Builder $builder, Builder $parentBuilder, mixed $columns = ['*']): Builder
     {
         $builder = parent::getRelationExistenceQuery($builder, $parentBuilder, $columns);

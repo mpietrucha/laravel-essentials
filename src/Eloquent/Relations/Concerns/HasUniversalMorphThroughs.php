@@ -3,9 +3,9 @@
 namespace Mpietrucha\Laravel\Essentials\Eloquent\Relations\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough;
 use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphCast;
 use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphExpression;
@@ -27,16 +27,14 @@ trait HasUniversalMorphThroughs
             return;
         }
 
-        $builder = $this->getRelationQuery();
-
         /** @phpstan-ignore argument.type */
-        $this->performJoin($builder);
+        $this->performJoin($builder = $this->getRelationQuery());
 
         if (! static::$constraints) {
             return;
         }
 
-        $localValue = Arr::get($this->farParent, $this->localKey) |> UniversalMorphCast::getValue(...);
+        $localValue = $this->localKey |> $this->farParent->getAttribute(...) |> UniversalMorphCast::getValue(...);
 
         $builder->where($this->getQualifiedFirstKeyName(), $localValue);
     }
@@ -78,7 +76,11 @@ trait HasUniversalMorphThroughs
 
     protected function performJoin(?Builder $builder = null): void
     {
-        $builder ??= $this->query;
+        if (! $builder instanceof Builder) {
+            $this->getQuery() |> $this->performJoin(...);
+
+            return;
+        }
 
         parent::performJoin($builder);
 
@@ -93,11 +95,9 @@ trait HasUniversalMorphThroughs
             $this->secondMorphType |> $this->related->qualifyColumn(...),
         );
 
-        /** @var list<JoinClause> $joins */
-        $joins = $builder->getQuery()->joins ?? [];
+        /** @var Collection<int, JoinClause> $joins */
+        $joins = $builder->getQuery()->joins |> Collection::make(...);
 
-        Collection::make($joins)->each(function ($join) use ($expression): void {
-            static::applyUniversalMorphExpression($join, $expression);
-        });
+        $joins->each(static fn (JoinClause $joinClause) => static::applyUniversalMorphExpression($joinClause, $expression));
     }
 }

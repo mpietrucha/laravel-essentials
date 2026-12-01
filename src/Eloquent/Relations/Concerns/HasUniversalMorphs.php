@@ -22,9 +22,6 @@ trait HasUniversalMorphs
         return parent::getParentKey() |> UniversalMorphCast::getValue(...);
     }
 
-    /**
-     * @param  list<string>|string  $columns
-     */
     public function getRelationExistenceQuery(Builder $builder, Builder $parentBuilder, mixed $columns = ['*']): Builder
     {
         $builder = parent::getRelationExistenceQuery($builder, $parentBuilder, $columns);

@@ -7,12 +7,14 @@ use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Concerns\HasUniversalMorphs;
 use Mpietrucha\Laravel\Essentials\Facade;
 use Mpietrucha\Support\Str;
 
 /**
+ * @phpstan-import-type ModelUniversalMorphs from HasUniversalMorphs
+ *
  * @phpstan-type ModelClass class-string<Model>
- * @phpstan-type ModelUniversalMorphs list<string>
  * @phpstan-type RepositoryCollection Collection<string, ModelUniversalMorphs>
  * @phpstan-type ModelColumnCollection Collection<string, string>
  */
