@@ -34,7 +34,7 @@ class UniversalMorphHasManyThrough extends HasManyThrough
     public function one(): UniversalMorphHasOneThrough
     {
         return UniversalMorphHasOneThrough::noConstraints(fn (): UniversalMorphHasOneThrough => new UniversalMorphHasOneThrough(
-            tap($this->getQuery(), static fn (Builder $builder): array => $builder->getQuery()->joins = []),
+            $this->getBuilderWithoutJoins(),
             $this->farParent,
             $this->throughParent,
             $this->getFirstKeyName(),
@@ -44,5 +44,17 @@ class UniversalMorphHasManyThrough extends HasManyThrough
             $this->firstMorphType,
             $this->secondMorphType,
         ));
+    }
+
+    /**
+     * @return Builder<TRelatedModel>
+     */
+    protected function getBuilderWithoutJoins(): Builder
+    {
+        $builder = $this->getQuery();
+
+        $builder->getQuery()->joins = [];
+
+        return $builder;
     }
 }
