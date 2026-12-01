@@ -19,28 +19,28 @@ return new class extends Migration
             $table->unsignedTinyInteger('limit')->nullable();
             $table->unsignedTinyInteger('limit_used')->nullable();
 
-            self::timestamps($table);
+            static::timestamps($table);
         });
 
         Schema::create(Discount::getTable(), static function (Blueprint $table): void {
             $table->id();
 
-            $table->foreignIdFor(Quota::getModel())->nullable();
+            $table->foreignIdFor(Quota::getModel())->nullable()->index();
 
             $table->decimal('price', 10, 2)->nullable();
             $table->unsignedTinyInteger('discount_percentage')->nullable();
 
             Discount::getMorphName() |> $table->universalMorphs(...);
 
-            self::timestamps($table);
+            static::timestamps($table);
         });
     }
 
     public function down(): void
     {
-        Quota::getTable() |> Schema::dropIfExists(...);
-
         Discount::getTable() |> Schema::dropIfExists(...);
+
+        Quota::getTable() |> Schema::dropIfExists(...);
     }
 
     protected static function timestamps(Blueprint $table): void
