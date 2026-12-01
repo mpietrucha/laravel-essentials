@@ -32,10 +32,10 @@ class UniversalMorphBelongsTo extends BelongsTo
         $builder = parent::getRelationExistenceQuery($builder, $parentBuilder, $columns);
 
         $expression = UniversalMorphExpression::make(
-            $this->related,
-            $this->ownerKey |> $builder->qualifyColumn(...),
+            $this->getRelated(),
+            $this->getOwnerKeyName() |> $builder->qualifyColumn(...),
             $this->getQualifiedForeignKeyName(),
-            $this->morphType |> $this->child->qualifyColumn(...),
+            $this->morphType |> $this->getChild()->qualifyColumn(...),
         );
 
         static::applyUniversalMorphExpression($builder->getQuery(), $expression);

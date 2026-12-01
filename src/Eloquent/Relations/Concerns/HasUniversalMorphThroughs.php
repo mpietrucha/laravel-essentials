@@ -34,7 +34,7 @@ trait HasUniversalMorphThroughs
             return;
         }
 
-        $localValue = $this->localKey |> $this->farParent->getAttribute(...) |> UniversalMorphCast::getValue(...);
+        $localValue = $this->getLocalKeyName() |> $this->farParent->getAttribute(...) |> UniversalMorphCast::getValue(...);
 
         $builder->where($this->getQualifiedFirstKeyName(), $localValue);
     }
@@ -47,7 +47,7 @@ trait HasUniversalMorphThroughs
             return;
         }
 
-        $localValues = $this->getKeys($models, $this->localKey) |> UniversalMorphCast::getValues(...);
+        $localValues = $this->getKeys($models, $this->getLocalKeyName()) |> UniversalMorphCast::getValues(...);
 
         /** @phpstan-ignore argument.type */
         $this->whereInEager('whereIn', $this->getQualifiedFirstKeyName(), $localValues, $this->getRelationQuery());
@@ -92,7 +92,7 @@ trait HasUniversalMorphThroughs
             $this->throughParent,
             $this->getQualifiedParentKeyName(),
             $this->getQualifiedFarKeyName(),
-            $this->secondMorphType |> $this->related->qualifyColumn(...),
+            $this->secondMorphType |> $this->getRelated()->qualifyColumn(...),
         );
 
         /** @var Collection<int, JoinClause> $joins */

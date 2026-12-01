@@ -27,7 +27,7 @@ trait HasUniversalMorphs
         $builder = parent::getRelationExistenceQuery($builder, $parentBuilder, $columns);
 
         $expression = UniversalMorphExpression::make(
-            $this->parent,
+            $this->getParent(),
             $this->getQualifiedParentKeyName(),
             $this->getForeignKeyName() |> $builder->qualifyColumn(...),
             $this->getMorphType() |> $builder->qualifyColumn(...),
