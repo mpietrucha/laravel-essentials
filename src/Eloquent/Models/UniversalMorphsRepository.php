@@ -2,9 +2,11 @@
 
 namespace Mpietrucha\Laravel\Essentials\Eloquent\Models;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
 use Mpietrucha\Laravel\Essentials\Facade;
 use Mpietrucha\Support\Str;
 

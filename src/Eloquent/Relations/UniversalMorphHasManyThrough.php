@@ -2,6 +2,11 @@
 
 namespace Mpietrucha\Laravel\Essentials\Eloquent\Relations;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Mpietrucha\Laravel\Essentials\Eloquent\Relations\Concerns\HasUniversalMorphThroughs;
+
 /**
  * @template TRelatedModel of Model
  * @template TIntermediateModel of Model
@@ -9,7 +14,7 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Relations;
  *
  * @extends HasManyThrough<TRelatedModel, TIntermediateModel, TDeclaringModel>
  */
-class UniversalMorphHasManyThrough
+class UniversalMorphHasManyThrough extends HasManyThrough
 {
     use HasUniversalMorphThroughs;
 
@@ -29,7 +34,7 @@ class UniversalMorphHasManyThrough
     public function one(): UniversalMorphHasOneThrough
     {
         return UniversalMorphHasOneThrough::noConstraints(fn (): UniversalMorphHasOneThrough => new UniversalMorphHasOneThrough(
-            tap($this->getQuery(), static fn (Builder $builder) => $builder->getQuery()->joins = []),
+            tap($this->getQuery(), static fn (Builder $builder): array => $builder->getQuery()->joins = []),
             $this->farParent,
             $this->throughParent,
             $this->getFirstKeyName(),

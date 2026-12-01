@@ -11,15 +11,15 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Arr;
 use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphCast;
-use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphRepository;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphsRepository;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
 use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
-use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphBelongsTo;
-use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphHasManyThrough;
-use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphHasOneThrough;
-use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphMany;
-use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\UniversalMorphOne;
+use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphBelongsTo;
+use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphHasManyThrough;
+use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphHasOneThrough;
+use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphMany;
+use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphOne;
 use Mpietrucha\Support\Instance;
 
 /**
@@ -27,7 +27,7 @@ use Mpietrucha\Support\Instance;
  *
  * @phpstan-type ModelUniversalMorphKeyNames list<string>
  *
- * @phpstan-import-type ModelUniversalMorphs from UniversalMorphRepository
+ * @phpstan-import-type ModelUniversalMorphs from UniversalMorphsRepository
  */
 trait HasUniversalMorphs
 {
@@ -41,7 +41,8 @@ trait HasUniversalMorphs
             return $this->$universalMorphs;
         }
 
-        return get_called_class() |> UniversalMorphRepository::for(...);
+        /** @phpstan-ignore argument.type */
+        return get_called_class() |> UniversalMorphsRepository::for(...);
     }
 
     /**

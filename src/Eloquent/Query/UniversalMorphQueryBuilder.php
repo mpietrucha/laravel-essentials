@@ -4,9 +4,9 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Query;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Query\Builder;
+use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphCast;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\Concerns\HasUniversalMorphs;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
-use Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Casts\UniversalMorphCast;
 use Mpietrucha\Support\Concerns\Makeable;
 
 /**

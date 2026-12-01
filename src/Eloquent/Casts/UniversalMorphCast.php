@@ -4,13 +4,27 @@ namespace Mpietrucha\Laravel\Essentials\Eloquent\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\Concerns\HasUniversalMorphs;
 use Mpietrucha\Support\Arr;
 
 /**
  * @phpstan-type ModelAttributes array<string, mixed>
+ *
+ * @phpstan-import-type ModelUniversalMorphKeyNames from HasUniversalMorphs
+ *
+ * @implements CastsAttributes<mixed, mixed>
  */
 class UniversalMorphCast implements CastsAttributes
 {
+    /**
+     * @param  ModelUniversalMorphKeyNames  $universalMorphs
+     * @return array<string, class-string<static>>
+     */
+    public static function for(array $universalMorphs): array
+    {
+        return array_fill_keys($universalMorphs, get_called_class());
+    }
+
     public static function getValue(mixed $value): mixed
     {
         if (! is_int($value)) {

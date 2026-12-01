@@ -1,6 +1,6 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\Concerns;
+namespace Mpietrucha\Laravel\Essentials\Eloquent\Relations\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -17,6 +17,7 @@ trait AppliesUniversalMorphExpression
 {
     protected static function applyUniversalMorphExpression(Builder $builder, UniversalMorphExpression $expression): void
     {
+        /** @phpstan-ignore argument.type */
         $builder->wheres = Arr::map($builder->wheres, static function (array $where) use ($expression): array {
             if (! $expression->shouldApply($where)) {
                 return $where;

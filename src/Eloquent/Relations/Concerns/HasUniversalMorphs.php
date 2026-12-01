@@ -1,10 +1,12 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Eloquent\UniversalMorph\Relations\Concerns;
+namespace Mpietrucha\Laravel\Essentials\Eloquent\Relations\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOneOrMany;
+use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphCast;
+use Mpietrucha\Laravel\Essentials\Eloquent\Expressions\UniversalMorphExpression;
 
 /**
  * @internal
@@ -17,7 +19,7 @@ trait HasUniversalMorphs
 
     public function getParentKey(): mixed
     {
-        return parent::getParentKey() |> UniversalMorphCast::normalize(...);
+        return parent::getParentKey() |> UniversalMorphCast::getValue(...);
     }
 
     /**
