@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('limit')->nullable();
             $table->unsignedTinyInteger('limit_used')->nullable();
 
-            static::timestamps($table);
+            self::timestamps($table);
         });
 
         Schema::create(Discount::getTable(), static function (Blueprint $table): void {
@@ -32,7 +32,7 @@ return new class extends Migration
 
             Discount::getMorphName() |> $table->universalMorphs(...);
 
-            static::timestamps($table);
+            self::timestamps($table);
         });
     }
 
