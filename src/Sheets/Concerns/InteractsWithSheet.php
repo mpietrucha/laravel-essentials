@@ -3,12 +3,19 @@
 namespace Mpietrucha\Laravel\Essentials\Sheets\Concerns;
 
 use Mpietrucha\Laravel\Essentials\Sheets\Column;
+use Mpietrucha\Laravel\Essentials\Sheets\Enums\ValueInputOption;
 use Mpietrucha\Laravel\Essentials\Sheets\RecordSheet;
 use Mpietrucha\Laravel\Essentials\Sheets\Row;
 use Mpietrucha\Support\Forward\Concerns\Forwardable;
 
 /**
  * @mixin RecordSheet
+ *
+ * @method static setFirstRowNumber(int $firstRowNumber)
+ * @method static setKeyColumn(string $keyColumn)
+ * @method static flush()
+ * @method static upsertRows(Collection $keyedRows, ValueInputOption $valueInputOption = ValueInputOption::Raw)
+ * @method static pruneRows(Collection $expectedKeys)
  */
 trait InteractsWithSheet
 {
