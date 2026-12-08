@@ -9,13 +9,16 @@ use Mpietrucha\Laravel\Essentials\Sheets\Row;
 use Mpietrucha\Support\Forward\Concerns\Forwardable;
 
 /**
+ * @phpstan-import-type KeyedRowCollection from RecordSheet
+ * @phpstan-import-type ArrayKeyCollection from RecordSheet
+ *
  * @mixin RecordSheet
  *
  * @method static setFirstRowNumber(int $firstRowNumber)
  * @method static setKeyColumn(string $keyColumn)
  * @method static flush()
- * @method static upsertRows(Collection $keyedRows, ValueInputOption $valueInputOption = ValueInputOption::Raw)
- * @method static pruneRows(Collection $expectedKeys)
+ * @method static upsertRows(KeyedRowCollection $keyedRows, ValueInputOption $valueInputOption = ValueInputOption::Raw)
+ * @method static pruneRows(ArrayKeyCollection $expectedKeys)
  */
 trait InteractsWithSheet
 {
