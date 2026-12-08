@@ -1,42 +1,63 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Mpietrucha\Laravel\Essentials\Sheets;
 
-use Mpietrucha\Laravel\Essentials\Qualifier;
+use Mpietrucha\Support\Arr;
+use Mpietrucha\Support\Concerns\Compatible;
 use Mpietrucha\Support\Exception\InvalidArgumentException;
 use Mpietrucha\Support\Str;
 
-abstract class Cell extends Qualifier
+abstract class Cell
 {
-    public static function indicator(): string
+    use Compatible;
+
+    public static function compatible(string $cell): bool
     {
-        return Str::none();
+        [$column, $row] = static::elements($cell);
+
+        return Column::compatible($column) && Row::compatible($row);
     }
 
-    public static function build(string $column, null|int|string $row = null): string
+    public static function build(string $column, int $row): string
     {
-        if (is_int($row)) {
-            $row = (string) $row;
-        }
+        static::ensureCellIsCompatible($cell = $column . $row);
 
-        return parent::build($column, $row);
+        return $cell;
     }
 
     public static function column(string $cell): string
     {
-        $column = static::prefix($cell);
+        static::ensureCellIsCompatible($cell);
 
-        if (is_string($column)) {
-            return $column;
+        /** @var string */
+        return static::elements($cell) |> Arr::first(...);
+    }
+
+    public static function row(string $cell): int
+    {
+        static::ensureCellIsCompatible($cell);
+
+        $row = static::elements($cell) |> Arr::last(...);
+
+        return (int) $row;
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    protected static function elements(string $cell): array
+    {
+        $row = Str::after($cell, $column = Str::rtrim($cell, '0..9'));
+
+        return [$column, $row];
+    }
+
+    protected static function ensureCellIsCompatible(string $cell): void
+    {
+        if (static::compatible($cell)) {
+            return;
         }
 
         InvalidArgumentException::throw('Invalid cell `%s`', $cell);
-    }
-
-    public static function row(string $cell): string
-    {
-        return static::suffix($cell);
     }
 }

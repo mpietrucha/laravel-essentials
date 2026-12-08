@@ -2,13 +2,20 @@
 
 namespace Mpietrucha\Laravel\Essentials\Sheets;
 
-use Illuminate\Support\Collection;
 use Mpietrucha\Support\Arr;
+use Mpietrucha\Support\Concerns\Compatible;
 use Mpietrucha\Support\Exception\InvalidArgumentException;
 use Mpietrucha\Support\Str;
 
 abstract class Column
 {
+    use Compatible;
+
+    public static function compatible(string $column): bool
+    {
+        return ctype_upper($column);
+    }
+
     public static function fromNumber(int $number): string
     {
         if ($number < 1) {
@@ -32,22 +39,20 @@ abstract class Column
 
     public static function toNumber(string $column): int
     {
-        $columnLetters = str_split($column) |> Collection::make(...);
-
-        if ($columnLetters->isEmpty()) {
-            InvalidArgumentException::throw('Column cannot be empty');
+        if (static::incompatible($column)) {
+            InvalidArgumentException::throw('Invalid column `%s`', $column);
         }
+
+        $letters = Str::of($column)->split(1);
 
         $letterNumbers = range('A', 'Z') |> array_flip(...);
 
-        return $columnLetters->reduce(static function (int $columnNumber, string $letter) use ($letterNumbers): int {
-            $letterNumber = Arr::get($letterNumbers, $letter);
+        return $letters->reduce(static function (int $columnNumber, string $letter) use ($letterNumbers): int {
+            $letterNumber = Arr::integer($letterNumbers, $letter);
 
-            if (is_int($letterNumber)) {
-                return $columnNumber * 26 + $letterNumber + 1;
-            }
+            $letterNumber++;
 
-            InvalidArgumentException::throw('Column must consist of uppercase letters only');
+            return $columnNumber * 26 + $letterNumber;
         }, 0);
     }
 }

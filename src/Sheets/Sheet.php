@@ -27,8 +27,8 @@ use Revolution\Google\Sheets\Facades\Sheets as SheetsFacade;
 /**
  * @phpstan-type CellValue string|int|float|bool
  * @phpstan-type Values list<list<CellValue>>
- * @phpstan-type Row array<array-key, CellValue>
- * @phpstan-type RowCollection Collection<int, Row>
+ * @phpstan-type RowValues array<array-key, CellValue>
+ * @phpstan-type RowCollection Collection<int, RowValues>
  * @phpstan-type DimensionNumberCollection Collection<array-key, int>
  * @phpstan-type DimensionRange array{int, int}
  * @phpstan-type DimensionRangeCollection Collection<array-key, DimensionRange>

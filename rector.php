@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Class_\ConvertStaticToSelfRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\Expression\RemoveDeadStmtRector;
@@ -51,6 +52,9 @@ return RectorConfig::configure()
         ],
         ThrowIfRector::class => [
             'src/Money/Exchanger/FrankfurterExchangerService.php',
+        ],
+        ConvertStaticToSelfRector::class => [
+            'src/Sheets/Column.php',
         ],
     ])
     ->withSets([

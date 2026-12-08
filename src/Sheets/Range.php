@@ -2,23 +2,51 @@
 
 namespace Mpietrucha\Laravel\Essentials\Sheets;
 
-use Mpietrucha\Laravel\Essentials\Qualifier;
+use Mpietrucha\Support\Concerns\Compatible;
 use Mpietrucha\Support\Exception\InvalidArgumentException;
 use Mpietrucha\Support\Str;
 
 /**
- * @phpstan-import-type Row from Sheet
+ * @phpstan-import-type RowValues from Sheet
  */
-abstract class Range extends Qualifier
+abstract class Range
 {
-    public static function indicator(): string
+    use Compatible;
+
+    public static function separator(): string
     {
+        /** @var non-empty-string */
         return Str::colon();
     }
 
-    public static function build(string $from, ?string $to = null, ?string $sheetName = null): string
+    public static function compatible(string $range): bool
     {
-        $range = parent::build($from, $to);
+        $elements = static::separator() |> Str::of($range)->explode(...);
+
+        if ($elements->count() > 2) {
+            return false;
+        }
+
+        return $elements->every(static function (string $element): bool {
+            if (Column::compatible($element)) {
+                return true;
+            }
+
+            if (Row::compatible($element)) {
+                return true;
+            }
+
+            return Cell::compatible($element);
+        });
+    }
+
+    public static function build(string $range, ?string $end = null, ?string $sheetName = null): string
+    {
+        if (is_string($end)) {
+            $range .= static::separator() . $end;
+        }
+
+        static::ensureRangeIsCompatible($range);
 
         if ($sheetName === null) {
             return $range;
@@ -36,34 +64,41 @@ abstract class Range extends Qualifier
         return sprintf('%s%s%s!%s', $quote, $sheetName, $quote, $range);
     }
 
-    public static function from(string $range): string
+    public static function start(string $range): string
     {
-        $from = static::prefix($range);
+        static::ensureRangeIsCompatible($range);
 
-        if (is_string($from)) {
-            return $from;
-        }
-
-        InvalidArgumentException::throw('Invalid range `%s`', $range);
+        return Str::before($range, static::separator());
     }
 
-    public function to(string $range): string
+    public static function end(string $range): string
     {
-        return static::suffix($range);
+        static::ensureRangeIsCompatible($range);
+
+        return Str::afterLast($range, static::separator());
     }
 
     /**
-     * @param  Row  $row
+     * @param  RowValues  $row
      */
     public static function fromRow(array $row, int $rowNumber, string $firstColumn, ?string $sheetName = null): string
     {
-        $from = Cell::build($firstColumn, $rowNumber);
+        $start = Cell::build($firstColumn, $rowNumber);
 
-        $to = Cell::build(
+        $end = Cell::build(
             Column::toNumber($firstColumn) + count($row) - 1 |> Column::fromNumber(...),
             $rowNumber,
         );
 
-        return static::build($from, $to, $sheetName);
+        return static::build($start, $end, $sheetName);
+    }
+
+    protected static function ensureRangeIsCompatible(string $range): void
+    {
+        if (static::compatible($range)) {
+            return;
+        }
+
+        InvalidArgumentException::throw('Invalid range `%s`', $range);
     }
 }

@@ -10,10 +10,10 @@ use Mpietrucha\Support\Arr;
 use Mpietrucha\Support\Exception\InvalidArgumentException;
 
 /**
- * @phpstan-import-type Row from Sheet
+ * @phpstan-import-type RowValues from Sheet
  *
  * @phpstan-type KeyCollection Collection<int, array-key>
- * @phpstan-type KeyedRowCollection Collection<array-key, Row>
+ * @phpstan-type KeyedRowCollection Collection<array-key, RowValues>
  * @phpstan-type KeyRowNumberCollection Collection<array-key, int>
  * @phpstan-type ArrayKeyCollection Collection<array-key, array-key>
  */
@@ -131,8 +131,8 @@ class RecordSheet extends Sheet
     }
 
     /**
-     * @param  Row  $row
-     * @return Row
+     * @param  RowValues  $row
+     * @return RowValues
      */
     protected function fillKeyColumn(array $row, int|string $key): array
     {
@@ -143,7 +143,7 @@ class RecordSheet extends Sheet
         if (Arr::exists($row, $keyIndex)) {
             Arr::set($row, $keyIndex, (string) $key);
 
-            /** @var Row $row */
+            /** @var RowValues $row */
             return $row;
         }
 
