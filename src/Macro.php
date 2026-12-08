@@ -54,7 +54,7 @@ class Macro
     public static function use(string $target, string $name, Closure $handler, null|object|string $mixin = null): void
     {
         if (self::incompatible($target)) {
-            InvalidArgumentException::throw('Macro destination does not use any of the supported Macroable implementations');
+            InvalidArgumentException::throw('Macro target does not use any of the supported Macroable implementations');
         }
 
         $macro = function (mixed ...$arguments) use ($handler, $mixin): mixed {

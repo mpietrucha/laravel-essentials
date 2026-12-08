@@ -4,7 +4,6 @@ namespace Mpietrucha\Laravel\Essentials\DataTransferObject\Concerns;
 
 use Illuminate\Support\Fluent;
 use Mpietrucha\Laravel\Essentials\DataTransferObject;
-use Mpietrucha\Support\Exception\BadMethodCallException;
 use Mpietrucha\Support\Exception\RuntimeException;
 use Throwable;
 
@@ -24,10 +23,7 @@ trait Buildable
     /**
      * @param  Fluent<string, mixed>  $data
      */
-    public static function fromFluent(Fluent $data): static
-    {
-        BadMethodCallException::throw('Body of a `fromFluent` method must be specified');
-    }
+    abstract public static function fromFluent(Fluent $data): static;
 
     public static function build(mixed ...$arguments): static
     {

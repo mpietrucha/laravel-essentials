@@ -19,7 +19,7 @@ use Mpietrucha\Support\Exception\InvalidArgumentException;
  */
 class RecordSheet extends Sheet
 {
-    protected int $firstRowNumber = 1;
+    protected ?int $firstRowNumber = null;
 
     protected ?string $keyColumn = null;
 
@@ -37,9 +37,9 @@ class RecordSheet extends Sheet
         return $this->flush();
     }
 
-    public function setKeyColumn(int|string $keyColumn): static
+    public function setKeyColumn(string $keyColumn): static
     {
-        $this->keyColumn = is_int($keyColumn) ? Column::fromNumber($keyColumn) : $keyColumn;
+        $this->keyColumn = $keyColumn;
 
         return $this->flush();
     }
@@ -60,7 +60,7 @@ class RecordSheet extends Sheet
 
     public function getFirstRowNumber(): int
     {
-        return $this->firstRowNumber;
+        return $this->firstRowNumber ?? Row::first();
     }
 
     /**

@@ -2,7 +2,7 @@
 
 namespace Mpietrucha\Laravel\Essentials\Saloon\Concerns\Connectors;
 
-use Mpietrucha\Support\Exception\BadMethodCallException;
+use Mpietrucha\Support\Exception\RuntimeException;
 use Saloon\Http\Connector;
 
 /**
@@ -21,6 +21,10 @@ trait HasBaseUrl
 
     public function resolveBaseUrl(): string
     {
-        return $this->baseUrl ?? BadMethodCallException::throw('Body of a `resolveBaseUrl` method must be specified');
+        if ($baseUrl = $this->baseUrl) {
+            return $baseUrl;
+        }
+
+        RuntimeException::throw('Base URL must be set or resolveBaseUrl() must be overridden');
     }
 }

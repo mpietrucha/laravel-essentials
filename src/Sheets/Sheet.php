@@ -43,7 +43,7 @@ class Sheet
 
     protected ?SheetProperties $sheetProperties = null;
 
-    public function __construct(protected int $sheetId, protected string $spreadsheetId, protected string $firstColumn = 'A')
+    public function __construct(protected int $sheetId, protected string $spreadsheetId, protected ?string $firstColumn = null)
     {
     }
 
@@ -66,7 +66,7 @@ class Sheet
 
     public function getFirstColumn(): string
     {
-        return $this->firstColumn;
+        return $this->firstColumn ?? Column::first();
     }
 
     public function getFirstColumnNumber(): int

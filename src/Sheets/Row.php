@@ -11,6 +11,11 @@ abstract class Row
 {
     use Compatible;
 
+    public static function first(): int
+    {
+        return 1;
+    }
+
     public static function compatible(string $row): bool
     {
         if (! ctype_digit($row)) {
