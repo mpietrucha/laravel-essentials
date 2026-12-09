@@ -1,11 +1,11 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Locale\Enums\Concerns;
+namespace Mpietrucha\Laravel\Essentials\Locale\Enum\Concerns;
 
 use Brick\Math\RoundingMode;
 use Brick\Money\Context;
 use Brick\Money\Money;
-use Mpietrucha\Laravel\Essentials\Locale\Enums\Contracts\CurrencyInterface;
+use Mpietrucha\Laravel\Essentials\Locale\Enum\Contracts\CurrencyInterface;
 use Mpietrucha\Laravel\Essentials\Locale\Events\CurrencyUpdated;
 use Mpietrucha\Laravel\Essentials\Money\CurrencyConverter;
 use Mpietrucha\Laravel\Essentials\Money\MoneyFactory;

@@ -7,7 +7,7 @@ namespace Mpietrucha\Laravel\Essentials\Money;
 use Brick\Money\Currency as BrickCurrency;
 use Brick\Money\Money;
 use Mpietrucha\Laravel\Essentials\Locale\Currency;
-use Mpietrucha\Laravel\Essentials\Locale\Enums\Contracts\CurrencyInterface;
+use Mpietrucha\Laravel\Essentials\Locale\Enum\Contracts\CurrencyInterface;
 use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Throwable;
 

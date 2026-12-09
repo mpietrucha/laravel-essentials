@@ -6,7 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
 use Mpietrucha\Laravel\Essentials\Console\Command;
 use Mpietrucha\Laravel\Essentials\Locale;
-use Mpietrucha\Laravel\Essentials\Locale\Enums\Contracts\LocaleInterface;
+use Mpietrucha\Laravel\Essentials\Locale\Enum\Contracts\LocaleInterface;
 use Mpietrucha\Support\Filesystem;
 use Mpietrucha\Support\Finder;
 use Spatie\TranslationLoader\LanguageLine;

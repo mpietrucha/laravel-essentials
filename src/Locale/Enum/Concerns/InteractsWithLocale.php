@@ -1,9 +1,9 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Locale\Enums\Concerns;
+namespace Mpietrucha\Laravel\Essentials\Locale\Enum\Concerns;
 
 use Closure;
-use Mpietrucha\Laravel\Essentials\Locale\Enums\Contracts\LocaleInterface;
+use Mpietrucha\Laravel\Essentials\Locale\Enum\Contracts\LocaleInterface;
 use Mpietrucha\Laravel\Essentials\Locale\Events\LocaleUpdated;
 use Mpietrucha\Support\Enum\Concerns\InteractsWithEnum;
 
