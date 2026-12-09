@@ -3,7 +3,7 @@
 namespace Mpietrucha\Laravel\Essentials\Sheets;
 
 use Mpietrucha\Support\Concerns\Compatible;
-use Mpietrucha\Support\Exception\InvalidArgumentException;
+use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Mpietrucha\Support\Str;
 
 /**

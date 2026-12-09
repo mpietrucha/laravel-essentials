@@ -1,6 +1,6 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Mixins\Console\Commands;
+namespace Mpietrucha\Laravel\Essentials\Macro\Console\Commands;
 
 use Illuminate\Support\Collection;
 use Mpietrucha\Laravel\Essentials\Console\Command;
@@ -15,7 +15,7 @@ use Mpietrucha\Support\Filesystem\Touch;
  * @phpstan-import-type MixinTarget from Mixin
  * @phpstan-import-type MixinHandlerCollection from Mixin
  */
-class GenerateMixinAnalyzers extends Command
+class GenerateMixinAnalyzersCommand extends Command
 {
     /**
      * @var string

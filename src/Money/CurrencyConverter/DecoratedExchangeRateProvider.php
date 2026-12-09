@@ -7,7 +7,7 @@ namespace Mpietrucha\Laravel\Essentials\Money\CurrencyConverter;
 use Brick\Math\BigNumber;
 use Brick\Money\CurrencyConverter;
 use Brick\Money\ExchangeRateProvider;
-use Mpietrucha\Laravel\Essentials\Money\Exchanger\FallbackExchangerService;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServices\FallbackExchangerService;
 use Mpietrucha\Support\Concerns\Makeable;
 
 class DecoratedExchangeRateProvider implements ExchangeRateProvider

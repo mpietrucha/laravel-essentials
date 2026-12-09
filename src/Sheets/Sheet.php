@@ -21,7 +21,7 @@ use Mpietrucha\Laravel\Essentials\Sheets\Enums\ValueInputOption;
 use Mpietrucha\Laravel\Essentials\Sheets\Enums\ValueRenderOption;
 use Mpietrucha\Support\Arr;
 use Mpietrucha\Support\Concerns\Makeable;
-use Mpietrucha\Support\Exception\RuntimeException;
+use Mpietrucha\Support\Exceptions\RuntimeException;
 use Revolution\Google\Sheets\Facades\Sheets as SheetsFacade;
 
 /**

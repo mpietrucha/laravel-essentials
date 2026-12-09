@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Mpietrucha\Laravel\Essentials\Mixins\Console\Commands;
+namespace Mpietrucha\Laravel\Essentials\Macro\Console\Commands;
 
 use Illuminate\Support\Facades\Process;
 use Mpietrucha\Laravel\Essentials\Console\Command;
 
-class ClearMixinCache extends Command
+class ClearMixinCacheCommand extends Command
 {
     /**
      * @var string
@@ -25,7 +25,7 @@ class ClearMixinCache extends Command
     {
         Process::run(['vendor/bin/phpstan', 'clear-result-cache']);
 
-        $this->callSilently(GenerateMixinAnalyzers::class, ['--flush' => true]);
+        $this->callSilently(GenerateMixinAnalyzersCommand::class, ['--flush' => true]);
 
         $this->info('Mixin cache files cleared successfully.');
     }

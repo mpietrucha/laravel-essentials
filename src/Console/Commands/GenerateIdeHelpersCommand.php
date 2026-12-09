@@ -9,7 +9,7 @@ use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
 use Mpietrucha\Laravel\Essentials\Console\Command;
 use Mpietrucha\Laravel\Essentials\Console\Commands\Concerns\InteractsWithLint;
 
-class GenerateIdeHelpers extends Command
+class GenerateIdeHelpersCommand extends Command
 {
     use InteractsWithLint;
 

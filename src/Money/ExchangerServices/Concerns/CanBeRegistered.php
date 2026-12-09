@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Mpietrucha\Laravel\Essentials\Money\Exchanger\Concerns;
+namespace Mpietrucha\Laravel\Essentials\Money\ExchangerServices\Concerns;
 
 use Exchanger\Contract\ExchangeRateService;
-use Mpietrucha\Laravel\Essentials\Money\ExchangerServicesRegistry;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServiceRegistry;
 use Mpietrucha\Support\Instance;
 use Mpietrucha\Support\Str;
 
@@ -16,7 +16,7 @@ trait CanBeRegistered
 {
     public static function register(): void
     {
-        get_called_class() |> ExchangerServicesRegistry::register(...);
+        get_called_class() |> ExchangerServiceRegistry::register(...);
     }
 
     public function getName(): string

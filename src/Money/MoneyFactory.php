@@ -7,7 +7,7 @@ namespace Mpietrucha\Laravel\Essentials\Money;
 use Brick\Math\RoundingMode;
 use Brick\Money\Context;
 use Brick\Money\Money;
-use Mpietrucha\Support\Exception\InvalidArgumentException;
+use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Throwable;
 
 abstract class MoneyFactory

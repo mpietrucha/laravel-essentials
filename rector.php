@@ -50,11 +50,11 @@ return RectorConfig::configure()
         TernaryToNullCoalescingRector::class => [
             'src/Macro.php',
         ],
-        ThrowIfRector::class => [
-            'src/Money/Exchanger/FrankfurterExchangerService.php',
-        ],
         ConvertStaticToSelfRector::class => [
             'src/Sheets/Column.php',
+        ],
+        ThrowIfRector::class => [
+            'src/Money/ExchangerServices/FrankfurterExchangerService.php',
         ],
     ])
     ->withSets([

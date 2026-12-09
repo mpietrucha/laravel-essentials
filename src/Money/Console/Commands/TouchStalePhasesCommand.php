@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Mpietrucha\Laravel\Essentials\Money\Console\Commands;
 
 use Mpietrucha\Laravel\Essentials\Console\Command;
-use Mpietrucha\Laravel\Essentials\Money\Jobs\TouchStalePhases as TouchStalePhasesJob;
+use Mpietrucha\Laravel\Essentials\Money\Jobs\TouchStalePhases;
 
-class TouchStalePhases extends Command
+class TouchStalePhasesCommand extends Command
 {
     /**
      * @var string
@@ -23,7 +23,7 @@ class TouchStalePhases extends Command
 
     public function handle(): void
     {
-        TouchStalePhasesJob::make() |> dispatch_sync(...);
+        TouchStalePhases::make() |> dispatch_sync(...);
 
         $this->info('Stale phases touched successfully.');
     }

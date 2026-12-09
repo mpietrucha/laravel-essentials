@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Arr;
 use Mpietrucha\Laravel\Essentials\Eloquent\Casts\UniversalMorphCast;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\Attributes\MorphAttribute;
-use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphsRepository;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphRepository;
 use Mpietrucha\Laravel\Essentials\Eloquent\Qualifiers\ColumnQualifier;
 use Mpietrucha\Laravel\Essentials\Eloquent\Query\UniversalMorphQueryBuilder;
 use Mpietrucha\Laravel\Essentials\Eloquent\Relations\UniversalMorphBelongsTo;
@@ -41,7 +41,7 @@ trait HasUniversalMorphs
         }
 
         /** @phpstan-ignore argument.type */
-        return get_called_class() |> UniversalMorphsRepository::for(...);
+        return get_called_class() |> UniversalMorphRepository::for(...);
     }
 
     /**
@@ -159,7 +159,7 @@ trait HasUniversalMorphs
 
     protected function initializeHasUniversalMorphs(): void
     {
-        if (UniversalMorphsRepository::discovering()) {
+        if (UniversalMorphRepository::discovering()) {
             return;
         }
 

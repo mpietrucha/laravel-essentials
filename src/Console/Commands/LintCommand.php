@@ -6,7 +6,7 @@ use Mpietrucha\Laravel\Essentials\Console\Command;
 use Mpietrucha\Laravel\Essentials\Console\Commands\Concerns\InteractsWithLint;
 use Mpietrucha\Support\Filesystem\Cwd;
 
-class Lint extends Command
+class LintCommand extends Command
 {
     use InteractsWithLint;
 

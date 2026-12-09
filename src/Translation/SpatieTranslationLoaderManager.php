@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mpietrucha\Laravel\Essentials\Translations;
+namespace Mpietrucha\Laravel\Essentials\Translation;
 
 use Illuminate\Filesystem\Filesystem;
 use Spatie\TranslationLoader\TranslationLoaderManager;

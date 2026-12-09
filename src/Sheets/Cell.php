@@ -4,7 +4,7 @@ namespace Mpietrucha\Laravel\Essentials\Sheets;
 
 use Mpietrucha\Support\Arr;
 use Mpietrucha\Support\Concerns\Compatible;
-use Mpietrucha\Support\Exception\InvalidArgumentException;
+use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Mpietrucha\Support\Str;
 
 abstract class Cell

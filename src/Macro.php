@@ -10,7 +10,7 @@ use Illuminate\Support\Traits\Macroable as IlluminateMacroable;
 use Mpietrucha\Laravel\Essentials\Macro\Concerns\InteractsWithStorage;
 use Mpietrucha\Laravel\Essentials\Macro\Mixin;
 use Mpietrucha\Support\Concerns\Compatible;
-use Mpietrucha\Support\Exception\InvalidArgumentException;
+use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Mpietrucha\Support\Instance;
 use Spatie\Macroable\Macroable as SpatieMacroable;
 

@@ -9,7 +9,7 @@ use Mpietrucha\Laravel\Essentials\Macro\Concerns\InteractsWithStorage;
 use Mpietrucha\Support\ClassNamespace;
 use Mpietrucha\Support\Concerns\Compatible;
 use Mpietrucha\Support\Concerns\Makeable;
-use Mpietrucha\Support\Exception\InvalidArgumentException;
+use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Mpietrucha\Support\Filesystem;
 use Mpietrucha\Support\Filesystem\Temporary;
 use Mpietrucha\Support\Filesystem\Touch;

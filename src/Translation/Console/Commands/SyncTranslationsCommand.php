@@ -1,6 +1,6 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Translations\Console\Commands;
+namespace Mpietrucha\Laravel\Essentials\Translation\Console\Commands;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
@@ -16,7 +16,7 @@ use Symfony\Component\Finder\SplFileInfo;
  * @phpstan-type FileTranslations array<string, mixed>
  * @phpstan-type LanguageLineCollection Collection<string, LanguageLine>
  */
-class SyncTranslations extends Command
+class SyncTranslationsCommand extends Command
 {
     /**
      * @var string

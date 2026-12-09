@@ -1,6 +1,6 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Money\Exchanger\Concerns;
+namespace Mpietrucha\Laravel\Essentials\Money\ExchangerServices\Concerns;
 
 use Exchanger\Contract\ExchangeRateService;
 use Illuminate\Http\Client\Response;

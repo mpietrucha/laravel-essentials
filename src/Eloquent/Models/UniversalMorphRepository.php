@@ -18,7 +18,7 @@ use Mpietrucha\Support\Str;
  * @phpstan-type RepositoryCollection Collection<string, ModelUniversalMorphs>
  * @phpstan-type ModelColumnCollection Collection<string, string>
  */
-abstract class UniversalMorphsRepository
+abstract class UniversalMorphRepository
 {
     protected static bool $discovering = false;
 

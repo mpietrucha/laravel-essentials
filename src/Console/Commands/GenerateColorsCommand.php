@@ -13,7 +13,7 @@ use Mpietrucha\Support\Str;
 /**
  * @phpstan-type BackedEnumCollection Collection<int, BackedEnum>
  */
-class GenerateColors extends Command
+class GenerateColorsCommand extends Command
 {
     use InteractsWithLint;
 

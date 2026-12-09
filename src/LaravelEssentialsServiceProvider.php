@@ -14,23 +14,23 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Mpietrucha\Laravel\Essentials\Auth\CachedEloquentUserProvider;
-use Mpietrucha\Laravel\Essentials\Console\Commands\GenerateIdeHelpers;
-use Mpietrucha\Laravel\Essentials\Console\Commands\Lint;
-use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphsRepository;
+use Mpietrucha\Laravel\Essentials\Console\Commands\GenerateIdeHelpersCommand;
+use Mpietrucha\Laravel\Essentials\Console\Commands\LintCommand;
+use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphRepository;
+use Mpietrucha\Laravel\Essentials\Macro\Console\Commands\ClearMixinCacheCommand;
+use Mpietrucha\Laravel\Essentials\Macro\Console\Commands\GenerateMixinAnalyzersCommand;
 use Mpietrucha\Laravel\Essentials\Mixins\BlueprintMixin;
-use Mpietrucha\Laravel\Essentials\Mixins\Console\Commands\ClearMixinCache;
-use Mpietrucha\Laravel\Essentials\Mixins\Console\Commands\GenerateMixinAnalyzers;
 use Mpietrucha\Laravel\Essentials\Mixins\EloquentBuilderMixin;
 use Mpietrucha\Laravel\Essentials\Mixins\QueryBuilderMixin;
-use Mpietrucha\Laravel\Essentials\Money\Console\Commands\NormalizePrices;
-use Mpietrucha\Laravel\Essentials\Money\Console\Commands\TouchStalePhases;
-use Mpietrucha\Laravel\Essentials\Money\ExchangerServicesRegistry;
+use Mpietrucha\Laravel\Essentials\Money\Console\Commands\NormalizePricesCommand;
+use Mpietrucha\Laravel\Essentials\Money\Console\Commands\TouchStalePhasesCommand;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServiceRegistry;
 use Mpietrucha\Laravel\Essentials\Money\HasPriceAutoloader;
 use Mpietrucha\Laravel\Essentials\Money\Models\Discount;
 use Mpietrucha\Laravel\Essentials\PackageTools\Package;
 use Mpietrucha\Laravel\Essentials\PackageTools\PackageServiceProvider;
-use Mpietrucha\Laravel\Essentials\Translations\Console\Commands\SyncTranslations;
-use Mpietrucha\Laravel\Essentials\Translations\SpatieTranslationLoaderManager;
+use Mpietrucha\Laravel\Essentials\Translation\Console\Commands\SyncTranslationsCommand;
+use Mpietrucha\Laravel\Essentials\Translation\SpatieTranslationLoaderManager;
 use Mpietrucha\Laravel\Essentials\Validation\Rules\Domain;
 use Mpietrucha\Support\Arr\Concerns\InteractsWithArray;
 use Mpietrucha\Support\Filesystem\Temporary;
@@ -58,13 +58,13 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
         ]);
 
         $package->hasConsoleCommands([
-            Lint::class,
-            ClearMixinCache::class,
-            NormalizePrices::class,
-            SyncTranslations::class,
-            GenerateIdeHelpers::class,
-            TouchStalePhases::class,
-            GenerateMixinAnalyzers::class,
+            LintCommand::class,
+            ClearMixinCacheCommand::class,
+            NormalizePricesCommand::class,
+            SyncTranslationsCommand::class,
+            GenerateIdeHelpersCommand::class,
+            TouchStalePhasesCommand::class,
+            GenerateMixinAnalyzersCommand::class,
         ]);
 
         $package->hasMigration('create_discounts_table');
@@ -80,7 +80,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
         $this->extendCacheClearedCommand();
         $this->extendEloquentUserProvider();
 
-        UniversalMorphsRepository::flushAfterMigrations();
+        UniversalMorphRepository::flushAfterMigrations();
     }
 
     public function packageBooted(): void
@@ -96,7 +96,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
 
         BindExceptionHandler::dontRegister();
 
-        ExchangerServicesRegistry::registerAll();
+        ExchangerServiceRegistry::registerAll();
 
         config([
             'translation-loader.translation_manager' => SpatieTranslationLoaderManager::class,
@@ -114,7 +114,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
             return;
         }
 
-        $this->schedule()->command(NormalizePrices::class)->daily()->runInBackground()->withoutOverlapping();
+        $this->schedule()->command(NormalizePricesCommand::class)->daily()->runInBackground()->withoutOverlapping();
     }
 
     protected function scheduleTouchStalePhases(): void
@@ -127,7 +127,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
             return;
         }
 
-        $this->schedule()->command(TouchStalePhases::class)->everyMinute()->withoutOverlapping();
+        $this->schedule()->command(TouchStalePhasesCommand::class)->everyMinute()->withoutOverlapping();
     }
 
     protected function configureExceptionHandler(): void

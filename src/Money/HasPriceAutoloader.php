@@ -11,7 +11,7 @@ use Mpietrucha\Support\Filesystem\Path;
 use Mpietrucha\Support\Filesystem\Temporary;
 use Mpietrucha\Support\Filesystem\Touch;
 use Mpietrucha\Support\Str;
-use Mpietrucha\Support\Stubs\StubRenderer;
+use Mpietrucha\Support\StubRenderer;
 
 class HasPriceAutoloader
 {
@@ -37,7 +37,7 @@ class HasPriceAutoloader
             return $stubFile;
         }
 
-        return static::$stubFile = Path::build('stubs/model.has-price.stub', __DIR__);
+        return static::$stubFile = Path::build('stubs/model.has-price.stub', Path::directory(__DIR__, 2));
     }
 
     public static function getTraitNamespace(): string

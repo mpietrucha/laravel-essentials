@@ -5,7 +5,7 @@ namespace Mpietrucha\Laravel\Essentials\Console\Scheduling;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Collection;
 use Mpietrucha\Support\Concerns\Makeable;
-use Mpietrucha\Support\Exception\RuntimeException;
+use Mpietrucha\Support\Exceptions\RuntimeException;
 use Throwable;
 
 /**

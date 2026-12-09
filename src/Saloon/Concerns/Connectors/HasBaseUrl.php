@@ -2,7 +2,7 @@
 
 namespace Mpietrucha\Laravel\Essentials\Saloon\Concerns\Connectors;
 
-use Mpietrucha\Support\Exception\RuntimeException;
+use Mpietrucha\Support\Exceptions\RuntimeException;
 use Saloon\Http\Connector;
 
 /**

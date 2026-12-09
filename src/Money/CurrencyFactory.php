@@ -8,7 +8,7 @@ use Brick\Money\Currency as BrickCurrency;
 use Brick\Money\Money;
 use Mpietrucha\Laravel\Essentials\Locale\Currency;
 use Mpietrucha\Laravel\Essentials\Locale\Enums\Contracts\CurrencyInterface;
-use Mpietrucha\Support\Exception\InvalidArgumentException;
+use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Throwable;
 
 abstract class CurrencyFactory

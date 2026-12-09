@@ -5,7 +5,7 @@ namespace Mpietrucha\Laravel\Essentials\Locale\Enums\Concerns;
 use Closure;
 use Mpietrucha\Laravel\Essentials\Locale\Enums\Contracts\LocaleInterface;
 use Mpietrucha\Laravel\Essentials\Locale\Events\LocaleUpdated;
-use Mpietrucha\Support\Enums\Concerns\InteractsWithEnum;
+use Mpietrucha\Support\Enum\Concerns\InteractsWithEnum;
 
 /**
  * @phpstan-require-implements LocaleInterface

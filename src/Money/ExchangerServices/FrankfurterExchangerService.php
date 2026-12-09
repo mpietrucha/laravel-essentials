@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mpietrucha\Laravel\Essentials\Money\Exchanger;
+namespace Mpietrucha\Laravel\Essentials\Money\ExchangerServices;
 
 use DateTimeImmutable;
 use DateTimeZone;
@@ -14,8 +14,8 @@ use Exchanger\Exception\UnsupportedCurrencyPairException;
 use Exchanger\Service\HttpService;
 use Exchanger\Service\SupportsHistoricalQueries;
 use Illuminate\Support\Uri;
-use Mpietrucha\Laravel\Essentials\Money\Exchanger\Concerns\CanBeRegistered;
-use Mpietrucha\Laravel\Essentials\Money\Exchanger\Concerns\HasDecoratedResponse;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServices\Concerns\CanBeRegistered;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServices\Concerns\HasDecoratedResponse;
 use Mpietrucha\Support\Arr;
 
 class FrankfurterExchangerService extends HttpService

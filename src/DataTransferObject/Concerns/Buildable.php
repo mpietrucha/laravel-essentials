@@ -4,7 +4,7 @@ namespace Mpietrucha\Laravel\Essentials\DataTransferObject\Concerns;
 
 use Illuminate\Support\Fluent;
 use Mpietrucha\Laravel\Essentials\DataTransferObject;
-use Mpietrucha\Support\Exception\RuntimeException;
+use Mpietrucha\Support\Exceptions\RuntimeException;
 use Throwable;
 
 /**

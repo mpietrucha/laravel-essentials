@@ -9,7 +9,7 @@ use Illuminate\Contracts\Validation\Validator as IlluminateValidator;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
-use Mpietrucha\Laravel\Essentials\Translations\Qualifiers\KeyQualifier;
+use Mpietrucha\Laravel\Essentials\Translation\Qualifiers\KeyQualifier;
 use Mpietrucha\Support\ClassNamespace;
 use Mpietrucha\Support\Concerns\Compatible;
 use Mpietrucha\Support\Str;

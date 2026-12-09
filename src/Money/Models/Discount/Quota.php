@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Mpietrucha\Laravel\Essentials\Eloquent\Casts\Attribute;
 use Mpietrucha\Laravel\Essentials\Money\Models\Discount;
-use Mpietrucha\Support\Exception\LogicException;
+use Mpietrucha\Support\Exceptions\LogicException;
 
 /**
  * @property null|string $name

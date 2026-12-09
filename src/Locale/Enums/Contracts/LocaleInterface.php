@@ -6,7 +6,7 @@ namespace Mpietrucha\Laravel\Essentials\Locale\Enums\Contracts;
 
 use BackedEnum;
 use Closure;
-use Mpietrucha\Support\Enums\Contracts\EnumInterface;
+use Mpietrucha\Support\Enum\Contracts\EnumInterface;
 
 interface LocaleInterface extends BackedEnum, EnumInterface
 {

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Mpietrucha\Laravel\Essentials\Money\Console\Commands;
 
 use Mpietrucha\Laravel\Essentials\Console\Command;
-use Mpietrucha\Laravel\Essentials\Money\Jobs\NormalizePrices as NormalizePricesJob;
+use Mpietrucha\Laravel\Essentials\Money\Jobs\NormalizePrices;
 
 /**
- * @phpstan-import-type ModelDirectories from NormalizePricesJob
+ * @phpstan-import-type ModelDirectories from NormalizePrices
  */
-class NormalizePrices extends Command
+class NormalizePricesCommand extends Command
 {
     /**
      * @var string
@@ -30,7 +30,7 @@ class NormalizePrices extends Command
         /** @var ModelDirectories $modelDirectories */
         $modelDirectories = $this->argument('directories') ?: null;
 
-        NormalizePricesJob::make($modelDirectories) |> dispatch_sync(...);
+        NormalizePrices::make($modelDirectories) |> dispatch_sync(...);
 
         $this->info('Prices normalized successfully.');
     }

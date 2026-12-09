@@ -5,14 +5,14 @@ namespace Mpietrucha\Laravel\Essentials\Money;
 use Exchanger\Contract\ExchangeRateService;
 use Illuminate\Support\Collection;
 use Mpietrucha\Laravel\Essentials\Facade;
-use Mpietrucha\Laravel\Essentials\Money\Exchanger\FallbackExchangerService;
-use Mpietrucha\Laravel\Essentials\Money\Exchanger\FrankfurterExchangerService;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServices\FallbackExchangerService;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServices\FrankfurterExchangerService;
 use Swap\Service\Registry;
 
 /**
  * @phpstan-type ExchangeRateServiceClass class-string<ExchangeRateService>
  */
-abstract class ExchangerServicesRegistry
+abstract class ExchangerServiceRegistry
 {
     /**
      * @var list<ExchangeRateServiceClass>

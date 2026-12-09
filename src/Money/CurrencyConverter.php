@@ -9,7 +9,7 @@ use Brick\Money\ExchangeRateProvider;
 use Brick\Money\Money;
 use Mpietrucha\Laravel\Essentials\Money\CurrencyConverter\DecoratedExchangeRateProvider;
 use Mpietrucha\Laravel\Essentials\Money\CurrencyConverter\SwapExchangeRateProvider;
-use Mpietrucha\Support\Exception\RuntimeException;
+use Mpietrucha\Support\Exceptions\RuntimeException;
 use Throwable;
 
 abstract class CurrencyConverter

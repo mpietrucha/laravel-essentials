@@ -7,7 +7,7 @@ use Mpietrucha\Laravel\Essentials\Sheets\Enums\Dimension;
 use Mpietrucha\Laravel\Essentials\Sheets\Enums\ValueInputOption;
 use Mpietrucha\Laravel\Essentials\Sheets\Enums\ValueRenderOption;
 use Mpietrucha\Support\Arr;
-use Mpietrucha\Support\Exception\InvalidArgumentException;
+use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 
 /**
  * @phpstan-import-type RowValues from Sheet

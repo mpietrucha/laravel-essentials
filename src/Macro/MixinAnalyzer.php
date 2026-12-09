@@ -5,7 +5,7 @@ namespace Mpietrucha\Laravel\Essentials\Macro;
 use Illuminate\Support\Collection;
 use Mpietrucha\Support\ClassNamespace;
 use Mpietrucha\Support\Str;
-use Mpietrucha\Support\Stubs\StubRenderer;
+use Mpietrucha\Support\StubRenderer;
 
 /**
  * @phpstan-import-type MixinTarget from Mixin

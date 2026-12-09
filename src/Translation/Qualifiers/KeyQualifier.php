@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mpietrucha\Laravel\Essentials\Translations\Qualifiers;
+namespace Mpietrucha\Laravel\Essentials\Translation\Qualifiers;
 
 use Mpietrucha\Laravel\Essentials\Qualifier;
 

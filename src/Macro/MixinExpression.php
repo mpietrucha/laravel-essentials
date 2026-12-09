@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mpietrucha\Laravel\Essentials\Macro;
 
 use Mpietrucha\Support\ClassNamespace;
-use Mpietrucha\Support\Stubs\StubRenderer;
+use Mpietrucha\Support\StubRenderer;
 
 abstract class MixinExpression
 {

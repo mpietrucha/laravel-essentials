@@ -1,6 +1,6 @@
 <?php
 
-namespace Mpietrucha\Laravel\Essentials\Money\Exchanger;
+namespace Mpietrucha\Laravel\Essentials\Money\ExchangerServices;
 
 use DateTimeImmutable;
 use Exchanger\Contract\ExchangeRate;
@@ -9,7 +9,7 @@ use Exchanger\Contract\HistoricalExchangeRateQuery;
 use Exchanger\CurrencyPair;
 use Exchanger\Exception\UnsupportedCurrencyPairException;
 use Exchanger\Service\Service;
-use Mpietrucha\Laravel\Essentials\Money\Exchanger\Concerns\CanBeRegistered;
+use Mpietrucha\Laravel\Essentials\Money\ExchangerServices\Concerns\CanBeRegistered;
 use Mpietrucha\Support\Arr;
 use Mpietrucha\Support\ClassNamespace;
 use Mpietrucha\Support\Str;
