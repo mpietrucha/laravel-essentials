@@ -3,6 +3,7 @@
 namespace Mpietrucha\Laravel\Essentials\Favicon;
 
 use DateTimeInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithContent;
 use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
@@ -10,6 +11,9 @@ use Mpietrucha\Support\Concerns\Makeable;
 use Mpietrucha\Support\Filesystem;
 use Mpietrucha\Support\Filesystem\Path;
 
+/**
+ * @phpstan-type FallbackFaviconCollection Collection<string, static>
+ */
 class FallbackFavicon implements FaviconInterface
 {
     use InteractsWithContent;
@@ -17,10 +21,32 @@ class FallbackFavicon implements FaviconInterface
 
     protected ?int $maxAge = null;
 
+    protected ?DateTimeInterface $lastModified = null;
+
     protected ?string $content = null;
+
+    /**
+     * @var null|FallbackFaviconCollection
+     */
+    protected static ?Collection $fallbacks = null;
 
     public function __construct(protected string $fallbackPath)
     {
+    }
+
+    public static function get(string $fallbackPath): static
+    {
+        $fallbacks = static::getFallbacks();
+
+        $fallback = $fallbacks->get($fallbackPath);
+
+        if ($fallback) {
+            return $fallback;
+        }
+
+        $fallbacks->put($fallbackPath, $fallback = static::make($fallbackPath));
+
+        return $fallback;
     }
 
     public static function getDefaultFallbackPath(): string
@@ -42,7 +68,13 @@ class FallbackFavicon implements FaviconInterface
 
     public function getLastModified(): DateTimeInterface
     {
-        return $this->getFallbackPath() |> Filesystem::lastModified(...) |> Date::createFromTimestamp(...);
+        if ($this->lastModified instanceof DateTimeInterface) {
+            return $this->lastModified;
+        }
+
+        $lastModified = $this->getFallbackPath() |> Filesystem::lastModified(...);
+
+        return $this->lastModified = Date::createFromTimestamp($lastModified);
     }
 
     public function getMaxAge(): int
@@ -57,5 +89,17 @@ class FallbackFavicon implements FaviconInterface
         }
 
         return $this->content = $this->getFallbackPath() |> Filesystem::get(...);
+    }
+
+    /**
+     * @return FallbackFaviconCollection
+     */
+    protected static function getFallbacks(): Collection
+    {
+        if (static::$fallbacks instanceof Collection) {
+            return static::$fallbacks;
+        }
+
+        return static::$fallbacks = Collection::make();
     }
 }

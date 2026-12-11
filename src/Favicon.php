@@ -148,7 +148,7 @@ class Favicon implements FaviconInterface
 
     public function getFallback(): FaviconInterface
     {
-        return $this->getFallbackPath() |> FallbackFavicon::make(...);
+        return $this->getFallbackPath() |> FallbackFavicon::get(...);
     }
 
     public function getFilename(): string
@@ -250,9 +250,13 @@ class Favicon implements FaviconInterface
 
     protected function isThrottled(): bool
     {
-        $filename = $this->getFilename();
+        $cacheTtl = config('essentials.favicon.throttle');
 
-        $cacheTtl = config()->integer('essentials.favicon.throttle');
+        if (! is_int($cacheTtl) || $cacheTtl < 1) {
+            return false;
+        }
+
+        $filename = $this->getFilename();
 
         $cacheKey = sprintf('essentials:favicon:%s', $filename);
 
