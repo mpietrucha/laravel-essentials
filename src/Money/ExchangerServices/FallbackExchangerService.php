@@ -49,22 +49,19 @@ class FallbackExchangerService extends Service
             throw new UnsupportedCurrencyPairException($currencyPair, $this);
         }
 
-        return $this->createRate(
-            $currencyPair,
-            (float) $rate,
-            new DateTimeImmutable($date),
-        );
+        $date = new DateTimeImmutable($date);
+
+        return $this->createRate($currencyPair, (float) $rate, $date);
     }
 
-    protected static function getCacheKey(string $sourceCurrency, ?string $targetCurrency = null): string
+    protected static function getCacheKey(string $currencyPair, ?string $targetCurrency = null): string
     {
         $prefix = get_called_class() |> ClassNamespace::name(...) |> Str::kebab(...);
 
-        $currencyPair = match (true) {
-            $targetCurrency === null => CurrencyPair::createFromString($sourceCurrency),
-            default => new CurrencyPair($sourceCurrency, $targetCurrency),
-        };
+        if ($targetCurrency) {
+            $currencyPair = new CurrencyPair($currencyPair, $targetCurrency);
+        }
 
-        return sprintf('%s:%s', $prefix, (string) $currencyPair);
+        return sprintf('essentials:money:exchanger-services:%s:%s', $prefix, $currencyPair);
     }
 }

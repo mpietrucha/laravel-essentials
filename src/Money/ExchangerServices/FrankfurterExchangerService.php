@@ -62,11 +62,9 @@ class FrankfurterExchangerService extends HttpService
             throw new UnsupportedCurrencyPairException($currencyPair, $this);
         }
 
-        return $this->createRate(
-            $currencyPair,
-            (float) $rate,
-            new DateTimeImmutable($date, new DateTimeZone('UTC')),
-        );
+        $date = new DateTimeImmutable($date, new DateTimeZone('UTC'));
+
+        return $this->createRate($currencyPair, (float) $rate, $date);
     }
 
     private function buildRequestUrl(CurrencyPair $currencyPair, ?string $date = null): string
@@ -77,11 +75,13 @@ class FrankfurterExchangerService extends HttpService
 
         $url = $url->withPath('v2/rates');
 
-        return (string) $url->withQuery([
+        $url = $url->withQuery([
             'base' => $currencyPair->getBaseCurrency(),
             'quotes' => $currencyPair->getQuoteCurrency(),
             'date' => $date,
             'providers' => Arr::get($options, 'providers'),
         ]);
+
+        return (string) $url;
     }
 }

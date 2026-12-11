@@ -91,7 +91,7 @@ abstract class UniversalMorphRepository
 
     protected static function getRepositoryCacheKey(): string
     {
-        return 'eloquent:universal-morphs:repository';
+        return 'essentials:eloquent:universal-morphs:repository';
     }
 
     /**

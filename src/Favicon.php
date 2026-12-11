@@ -94,6 +94,9 @@ class Favicon implements FaviconInterface
     {
         $this->faviconProvider = $faviconProvider;
 
+        $this->filename = null;
+        $this->relativePath = null;
+
         return $this;
     }
 
@@ -181,15 +184,16 @@ class Favicon implements FaviconInterface
         if (! $lastModified instanceof CarbonInterface) {
             $this->store();
 
-            return $this->lastModified = Date::now();
+            return $this->lastModified = $this->getFreshLastModified() ?? Date::now();
         }
 
         $this->lastModified = $lastModified;
 
-        return match (true) {
-            $this->getMaxAge() => $lastModified,
-            default => tap($lastModified, fn () => $this->store(...) |> defer(...)),
-        };
+        if ($this->getMaxAge() || $this->isThrottled()) {
+            return $lastModified;
+        }
+
+        return tap($lastModified, fn () => $this->store(...) |> defer(...));
     }
 
     public function getMaxAge(): int
@@ -211,11 +215,11 @@ class Favicon implements FaviconInterface
 
         $content = $this->getRelativePath() |> $this->getFilesystem()->get(...);
 
-        return $this->content = match (true) {
-            $content === null,
-            $content === static::getMissingContent() => $this->getFallback()->getContent(),
-            default => $content,
-        };
+        if ($content === static::getMissingContent()) {
+            $content = null;
+        }
+
+        return $this->content = $content ?? $this->getFallback()->getContent();
     }
 
     protected function store(): void
@@ -242,6 +246,17 @@ class Favicon implements FaviconInterface
         }
 
         return Date::createFromTimestamp($lastModified);
+    }
+
+    protected function isThrottled(): bool
+    {
+        $filename = $this->getFilename();
+
+        $cacheTtl = config()->integer('essentials.favicon.throttle');
+
+        $cacheKey = sprintf('essentials:favicon:%s', $filename);
+
+        return cache()->add($cacheKey, true, $cacheTtl) === false;
     }
 
     protected static function getMissingContent(): string

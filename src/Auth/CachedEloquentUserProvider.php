@@ -2,13 +2,10 @@
 
 namespace Mpietrucha\Laravel\Essentials\Auth;
 
-use Carbon\CarbonInterval;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Hashing\Hasher;
 use Mpietrucha\Support\Exceptions\InvalidArgumentException;
-
-use function Illuminate\Support\seconds;
 
 class CachedEloquentUserProvider extends EloquentUserProvider
 {
@@ -36,12 +33,12 @@ class CachedEloquentUserProvider extends EloquentUserProvider
             InvalidArgumentException::throw('Auth identifier must be a scalar value');
         }
 
-        return sprintf(config()->string('auth.providers.users.cache.key', 'eloquent:users:%s'), $identifier);
+        return sprintf('essentials:auth:providers:users:%s', $identifier);
     }
 
-    protected function getCacheTtl(): CarbonInterval
+    protected function getCacheTtl(): int
     {
-        return config()->integer('auth.providers.users.cache.ttl', 60 * 60 * 24) |> seconds(...);
+        return config()->integer('auth.providers.users.cache.ttl', 60 * 60 * 24);
     }
 
     protected function flushCache(Authenticatable $authenticatable): void
