@@ -2,12 +2,38 @@
 
 declare(strict_types=1);
 
+use Mpietrucha\Laravel\Essentials\Favicon\FaviconProviders\GoogleFaviconProvider;
+use Mpietrucha\Laravel\Essentials\Favicon\Http\Controllers\FaviconController;
 use Mpietrucha\Laravel\Essentials\Money\Models\Discount;
 use Mpietrucha\Laravel\Essentials\Money\Models\Discount\Quota;
 
 return [
+    'favicon' => [
+        'route' => [
+            'enabled' => env('ESSENTIALS_FAVICON_ROUTE_ENABLED', true),
+            'path' => 'favicon/{domain}',
+            'controller' => FaviconController::class,
+            'middleware' => [],
+            'name' => 'essentials.favicon',
+        ],
+
+        'provider' => GoogleFaviconProvider::class,
+
+        'disk' => [
+            'driver' => 'local',
+            'root' => storage_path('app/favicons'),
+        ],
+
+        'ttl' => (int) env('ESSENTIALS_FAVICON_TTL', 60 * 60 * 24 * 7),
+
+        'fallback' => [
+            'path' => null,
+            'max_age' => (int) env('ESSENTIALS_FAVICON_FALLBACK_MAX_AGE', 60),
+        ],
+    ],
+
     'locale' => [
-        'currency' => env('ESSENTIALS_APP_CURRENCY'),
+        'currency' => env('ESSENTIALS_LOCALE_CURRENCY'),
     ],
 
     'money' => [

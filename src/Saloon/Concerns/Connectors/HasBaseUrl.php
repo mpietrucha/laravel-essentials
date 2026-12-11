@@ -21,10 +21,10 @@ trait HasBaseUrl
 
     public function resolveBaseUrl(): string
     {
-        if ($baseUrl = $this->baseUrl) {
-            return $baseUrl;
+        if ($this->baseUrl === null) {
+            RuntimeException::throw('Base URL must be set or resolveBaseUrl() must be overridden');
         }
 
-        RuntimeException::throw('Base URL must be set or resolveBaseUrl() must be overridden');
+        return $this->baseUrl;
     }
 }

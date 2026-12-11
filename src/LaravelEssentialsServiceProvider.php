@@ -46,6 +46,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
         $package->name('laravel-essentials');
 
         $package->hasTranslations();
+        $package->hasRoute('favicon');
         $package->hasConfigFile('essentials');
 
         $package->hasMixins([

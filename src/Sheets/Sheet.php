@@ -109,22 +109,19 @@ class Sheet
             return $this->sheetProperties;
         }
 
-        $spreadsheet = $this->getSpreadsheets()->get($this->getSpreadsheetId(), [
+        $sheets = $this->getSpreadsheets()->get($this->getSpreadsheetId(), [
             'fields' => 'sheets(properties)',
-        ]);
+        ])->getSheets() |> Collection::make(...);
 
         $sheetId = $this->getSheetId();
 
-        $sheet = Arr::first(
-            $spreadsheet->getSheets(),
-            fn (GoogleSheet $sheet): bool => $sheet->getProperties()->getSheetId() === $sheetId,
-        );
+        $sheetProperties = $sheets->map(static function (GoogleSheet $sheet) use ($sheetId): ?SheetProperties {
+            $sheetProperties = $sheet->getProperties();
 
-        if ($sheet instanceof GoogleSheet) {
-            return $this->sheetProperties = $sheet->getProperties();
-        }
+            return $sheetProperties->getSheetId() === $sheetId ? $sheetProperties : null;
+        })->filter()->first();
 
-        RuntimeException::throw('Sheet `%d` does not exist', $sheetId);
+        return $this->sheetProperties = $sheetProperties ?? RuntimeException::throw('Sheet `%d` does not exist', $sheetId);
     }
 
     public function getGridProperties(): GridProperties

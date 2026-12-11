@@ -140,16 +140,12 @@ class RecordSheet extends Sheet
 
         $row = array_values($row);
 
-        if (Arr::exists($row, $keyIndex)) {
-            Arr::set($row, $keyIndex, (string) $key);
-
-            /** @var RowValues $row */
-            return $row;
+        if (! Arr::exists($row, $keyIndex)) {
+            InvalidArgumentException::throw('Row of key `%s` has no key column `%s`', $key, $this->getKeyColumn());
         }
 
-        $keyColumn = $this->getKeyColumn();
-
-        InvalidArgumentException::throw('Row of key `%s` has no key column `%s`', $key, $keyColumn);
+        /** @var RowValues */
+        return Arr::set($row, $keyIndex, (string) $key);
     }
 
     /**

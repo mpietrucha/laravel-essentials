@@ -72,6 +72,6 @@ trait InteractsWithCurrency
 
     protected static function getConfigKey(): string
     {
-        return 'laravel-essentials.locale.currency';
+        return 'essentials.locale.currency';
     }
 }

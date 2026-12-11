@@ -25,9 +25,9 @@ class CachedEloquentUserProvider extends EloquentUserProvider
     {
         $cacheKey = $this->getCacheKey($identifier);
 
-        $cacheTTL = $this->getCacheTTL();
+        $cacheTtl = $this->getCacheTtl();
 
-        return cache()->remember($cacheKey, $cacheTTL, fn () => parent::retrieveById($identifier));
+        return cache()->remember($cacheKey, $cacheTtl, fn () => parent::retrieveById($identifier));
     }
 
     protected function getCacheKey(mixed $identifier): string
@@ -39,7 +39,7 @@ class CachedEloquentUserProvider extends EloquentUserProvider
         return sprintf(config()->string('auth.providers.users.cache.key', 'eloquent:users:%s'), $identifier);
     }
 
-    protected function getCacheTTL(): CarbonInterval
+    protected function getCacheTtl(): CarbonInterval
     {
         return config()->integer('auth.providers.users.cache.ttl', 60 * 60 * 24) |> seconds(...);
     }
