@@ -9,10 +9,22 @@ use Throwable;
 
 class FaviconProviderException extends RuntimeException
 {
-    public static function unavailable(string $faviconProvider, Throwable $previous): never
+    public static function unavailable(string $faviconProvider, ?Throwable $previous = null): never
     {
-        static::usePrevious($previous);
+        if ($previous instanceof Throwable) {
+            static::usePrevious($previous);
+        }
 
         static::throw('Favicon provider `%s` is unavailable', $faviconProvider);
+    }
+
+    public static function throttled(string $domain): never
+    {
+        static::throw('Favicon for `%s` is throttled', $domain);
+    }
+
+    public static function reportWhenUnexpected(Throwable $throwable): void
+    {
+        report_unless($throwable instanceof self, $throwable);
     }
 }

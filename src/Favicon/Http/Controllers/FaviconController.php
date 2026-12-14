@@ -24,9 +24,9 @@ class FaviconController
         try {
             return FaviconResponse::make($request, $favicon);
         } catch (Throwable $throwable) {
-            report_unless($throwable instanceof FaviconProviderException, $throwable);
-
-            return FaviconResponse::fallback($request, $favicon);
+            FaviconProviderException::reportWhenUnexpected($throwable);
         }
+
+        return FaviconResponse::fallback($request, $favicon);
     }
 }

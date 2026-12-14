@@ -6,6 +6,8 @@ use League\MimeTypeDetection\FinfoMimeTypeDetector;
 use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
 
 /**
+ * @internal
+ *
  * @phpstan-require-implements FaviconInterface
  */
 trait InteractsWithContent
