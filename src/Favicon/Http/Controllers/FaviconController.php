@@ -6,9 +6,8 @@ namespace Mpietrucha\Laravel\Essentials\Favicon\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Mpietrucha\Laravel\Essentials\Favicon;
-use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\FaviconProviderException;
+use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\FaviconException;
 use Mpietrucha\Laravel\Essentials\Favicon\Http\FaviconResponse;
-use Mpietrucha\Laravel\Essentials\Validation\Rules\Domain;
 use Throwable;
 
 class FaviconController
@@ -17,14 +16,14 @@ class FaviconController
     {
         $favicon = Favicon::for($domain);
 
-        if ($favicon->getDomain() |> Domain::incompatible(...)) {
+        if ($favicon->domainIsInvalid()) {
             return FaviconResponse::invalidDomain($request, $favicon);
         }
 
         try {
             return FaviconResponse::make($request, $favicon);
         } catch (Throwable $throwable) {
-            FaviconProviderException::reportWhenUnexpected($throwable);
+            FaviconException::reportIfReportable($throwable);
         }
 
         return FaviconResponse::fallback($request, $favicon);

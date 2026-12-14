@@ -22,12 +22,12 @@ trait InteractsWithThrottle
         return cache()->add($this->getDomainCacheKey(), true, $throttle) === false;
     }
 
-    protected function isProviderThrottled(): bool
+    protected function isFaviconProviderThrottled(): bool
     {
-        return $this->getProviderCacheKey() |> cache()->has(...);
+        return $this->getFaviconProviderCacheKey() |> cache()->has(...);
     }
 
-    protected function throttleProvider(): void
+    protected function throttleFaviconProvider(): void
     {
         $throttle = $this->getThrottle();
 
@@ -35,7 +35,7 @@ trait InteractsWithThrottle
             return;
         }
 
-        cache()->put($this->getProviderCacheKey(), true, $throttle);
+        cache()->put($this->getFaviconProviderCacheKey(), true, $throttle);
     }
 
     protected function getThrottle(): ?int
@@ -51,11 +51,15 @@ trait InteractsWithThrottle
 
     protected function getDomainCacheKey(): string
     {
-        return sprintf('essentials:favicon:domain:%s', $this->getFilename());
+        $filename = $this->getFilename();
+
+        return sprintf('essentials:favicon:domain:%s', $filename);
     }
 
-    protected function getProviderCacheKey(): string
+    protected function getFaviconProviderCacheKey(): string
     {
-        return sprintf('essentials:favicon:provider:%s', $this->getFaviconProviderName());
+        $faviconProviderName = $this->getFaviconProvider()->getName();
+
+        return sprintf('essentials:favicon:provider:%s', $faviconProviderName);
     }
 }

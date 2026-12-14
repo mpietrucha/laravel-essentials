@@ -62,7 +62,7 @@ class GoogleFaviconProvider extends FaviconProvider
 
             return $response->toPsrResponse()->getBody()->detach();
         } catch (HttpClientException $httpClientException) {
-            FaviconProviderException::unavailable(get_called_class(), $httpClientException);
+            FaviconProviderException::unavailable($this, $httpClientException);
         }
     }
 }

@@ -4,13 +4,14 @@ namespace Mpietrucha\Laravel\Essentials\Favicon\Concerns;
 
 use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconProviderInterface;
 use Mpietrucha\Support\Exceptions\InvalidArgumentException;
-use Mpietrucha\Support\Instance;
 
 /**
  * @internal
  */
 trait HasFaviconProvider
 {
+    use Flushable;
+
     protected ?FaviconProviderInterface $faviconProvider = null;
 
     protected static ?FaviconProviderInterface $defaultFaviconProvider = null;
@@ -40,15 +41,5 @@ trait HasFaviconProvider
     public function getFaviconProvider(): FaviconProviderInterface
     {
         return $this->faviconProvider ?? static::getDefaultFaviconProvider();
-    }
-
-    public function getFaviconProviderName(): string
-    {
-        return $this->getFaviconProvider() |> Instance::name(...);
-    }
-
-    protected function flush(): static
-    {
-        return $this;
     }
 }

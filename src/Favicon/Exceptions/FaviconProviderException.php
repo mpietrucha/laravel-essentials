@@ -4,27 +4,19 @@ declare(strict_types=1);
 
 namespace Mpietrucha\Laravel\Essentials\Favicon\Exceptions;
 
-use Mpietrucha\Support\Exceptions\RuntimeException;
+use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconProviderInterface;
 use Throwable;
 
-class FaviconProviderException extends RuntimeException
+class FaviconProviderException extends FaviconException
 {
-    public static function unavailable(string $faviconProvider, ?Throwable $previous = null): never
+    public static function unavailable(FaviconProviderInterface $faviconProvider, ?Throwable $previous = null): never
     {
         if ($previous instanceof Throwable) {
             static::usePrevious($previous);
         }
 
-        static::throw('Favicon provider `%s` is unavailable', $faviconProvider);
-    }
+        $faviconProviderName = $faviconProvider->getName();
 
-    public static function throttled(string $domain): never
-    {
-        static::throw('Favicon for `%s` is throttled', $domain);
-    }
-
-    public static function reportWhenUnexpected(Throwable $throwable): void
-    {
-        report_unless($throwable instanceof self, $throwable);
+        static::throw('Favicon provider `%s` is unavailable', $faviconProviderName);
     }
 }

@@ -6,7 +6,8 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Date;
 use League\Flysystem\UnableToRetrieveMetadata;
 use Mpietrucha\Laravel\Essentials\Favicon;
-use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\FaviconProviderException;
+use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\FaviconException;
+use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\ThrottledFaviconException;
 use Throwable;
 
 /**
@@ -42,7 +43,7 @@ trait InteractsWithTime
 
         if (! $lastModified instanceof CarbonInterface) {
             if ($this->isDomainThrottled()) {
-                $this->getDomain() |> FaviconProviderException::throttled(...);
+                ThrottledFaviconException::domain($this);
             }
 
             $this->store();
@@ -60,7 +61,7 @@ trait InteractsWithTime
             try {
                 $this->store();
             } catch (Throwable $throwable) {
-                FaviconProviderException::reportWhenUnexpected($throwable);
+                FaviconException::reportIfReportable($throwable);
             }
         }));
     }

@@ -10,6 +10,8 @@ interface FaviconProviderInterface
 {
     public static function getFavicon(string $domain): FaviconInterface;
 
+    public function getName(): string;
+
     /**
      * @return null|resource
      *

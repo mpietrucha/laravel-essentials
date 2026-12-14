@@ -2,21 +2,23 @@
 
 namespace Mpietrucha\Laravel\Essentials;
 
+use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasDomain;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFallback;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFaviconProvider;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFilesystem;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithContent;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithThrottle;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithTime;
-use Mpietrucha\Laravel\Essentials\Favicon\Concerns\NormalizesDomain;
 use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
 use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\FaviconProviderException;
+use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\ThrottledFaviconException;
 use Mpietrucha\Support\Concerns\Makeable;
 use Mpietrucha\Support\Filesystem\Path;
 use Mpietrucha\Support\Str;
 
 class Favicon implements FaviconInterface
 {
+    use HasDomain;
     use HasFallback;
     use HasFaviconProvider;
     use HasFilesystem;
@@ -24,9 +26,6 @@ class Favicon implements FaviconInterface
     use InteractsWithThrottle;
     use InteractsWithTime;
     use Makeable;
-    use NormalizesDomain;
-
-    protected string $domain;
 
     protected ?string $filename = null;
 
@@ -34,19 +33,21 @@ class Favicon implements FaviconInterface
 
     protected ?string $content = null;
 
-    public function __construct(string $domain)
-    {
-        $this->domain = static::normalizeDomain($domain);
-    }
-
     public static function for(string $domain): static
     {
-        return static::make($domain);
+        $favicon = static::make();
+
+        return $favicon->setDomain($domain);
     }
 
-    public function getDomain(): string
+    public function flush(): static
     {
-        return $this->domain;
+        $this->content = null;
+        $this->filename = null;
+        $this->relativePath = null;
+        $this->lastModified = null;
+
+        return $this;
     }
 
     public function getFilename(): string
@@ -55,7 +56,7 @@ class Favicon implements FaviconInterface
             return $filename;
         }
 
-        $faviconProviderName = $this->getFaviconProviderName();
+        $faviconProviderName = $this->getFaviconProvider()->getName();
 
         $domain = $this->getDomain();
 
@@ -88,26 +89,16 @@ class Favicon implements FaviconInterface
         return $this->content = $content ?? $this->getFallback()->getContent();
     }
 
-    protected function flush(): static
-    {
-        $this->content = null;
-        $this->filename = null;
-        $this->relativePath = null;
-        $this->lastModified = null;
-
-        return $this;
-    }
-
     protected function store(): void
     {
-        if ($this->isProviderThrottled()) {
-            $this->getFaviconProviderName() |> FaviconProviderException::unavailable(...);
+        if ($this->isFaviconProviderThrottled()) {
+            ThrottledFaviconException::provider($this);
         }
 
         try {
             $faviconStream = $this->getDomain() |> $this->getFaviconProvider()->getStream(...);
         } catch (FaviconProviderException $faviconProviderException) {
-            $this->throttleProvider();
+            $this->throttleFaviconProvider();
 
             throw $faviconProviderException;
         }
