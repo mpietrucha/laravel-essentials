@@ -8,6 +8,7 @@ use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFilesystem;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithContent;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithThrottle;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithTime;
+use Mpietrucha\Laravel\Essentials\Favicon\Concerns\NormalizesDomain;
 use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
 use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\FaviconProviderException;
 use Mpietrucha\Support\Concerns\Makeable;
@@ -23,6 +24,7 @@ class Favicon implements FaviconInterface
     use InteractsWithThrottle;
     use InteractsWithTime;
     use Makeable;
+    use NormalizesDomain;
 
     protected string $domain;
 
@@ -86,6 +88,16 @@ class Favicon implements FaviconInterface
         return $this->content = $content ?? $this->getFallback()->getContent();
     }
 
+    protected function flush(): static
+    {
+        $this->content = null;
+        $this->filename = null;
+        $this->relativePath = null;
+        $this->lastModified = null;
+
+        return $this;
+    }
+
     protected function store(): void
     {
         if ($this->isProviderThrottled()) {
@@ -109,21 +121,5 @@ class Favicon implements FaviconInterface
         $filesystem->put($temporaryPath, $faviconStream ?? static::getMissingContent());
 
         $filesystem->move($temporaryPath, $relativePath);
-    }
-
-    protected static function getMissingContent(): string
-    {
-        return Str::none();
-    }
-
-    protected static function normalizeDomain(string $domain): string
-    {
-        $domain = Str::lower($domain);
-
-        $domain = Str::chopStart($domain, 'http://');
-
-        $domain = Str::chopStart($domain, 'https://');
-
-        return Str::before(Str::chopStart($domain, 'www.'), Str::slash());
     }
 }

@@ -34,7 +34,7 @@ trait HasFaviconProvider
     {
         $this->faviconProvider = $faviconProvider;
 
-        return $this;
+        return $this->flush();
     }
 
     public function getFaviconProvider(): FaviconProviderInterface
@@ -45,5 +45,10 @@ trait HasFaviconProvider
     public function getFaviconProviderName(): string
     {
         return $this->getFaviconProvider() |> Instance::name(...);
+    }
+
+    protected function flush(): static
+    {
+        return $this;
     }
 }
