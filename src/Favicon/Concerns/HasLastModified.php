@@ -15,64 +15,52 @@ use Throwable;
  *
  * @phpstan-require-extends Favicon
  */
-trait InteractsWithTime
+trait HasLastModified
 {
-    protected ?int $ttl = null;
-
     protected ?CarbonInterface $lastModified = null;
-
-    public function setTtl(int $ttl): static
-    {
-        $this->ttl = $ttl;
-
-        return $this;
-    }
-
-    public function getTtl(): int
-    {
-        return $this->ttl ?? config()->integer('essentials.favicon.ttl');
-    }
 
     public function getLastModified(): CarbonInterface
     {
+        $this->bootstrapHasLastModified();
+
+        /** @var CarbonInterface */
+        return $this->lastModified;
+    }
+
+    protected function flushHasLastModified(): void
+    {
+        $this->lastModified = null;
+    }
+
+    protected function bootstrapHasLastModified(): void
+    {
         if ($this->lastModified instanceof CarbonInterface) {
-            return $this->lastModified;
+            return;
         }
 
         $lastModified = $this->getFreshLastModified();
 
         if (! $lastModified instanceof CarbonInterface) {
-            if ($this->isDomainThrottled()) {
+            if (! $this->acquireDomainThrottle()) {
                 ThrottledFaviconException::domain($this);
             }
 
             $this->store();
 
-            return $this->lastModified = $this->getFreshLastModified() ?? Date::now();
+            $this->lastModified = $this->getFreshLastModified() ?? Date::now();
+
+            return;
         }
 
         $this->lastModified = $lastModified;
 
-        if ($this->getMaxAge() || $this->isDomainThrottled()) {
-            return $lastModified;
+        if ($this->getMaxAge() || ! $this->acquireDomainThrottle()) {
+            return;
         }
 
-        return tap($lastModified, fn () => defer(function (): void {
-            try {
-                $this->store();
-            } catch (Throwable $throwable) {
-                FaviconException::reportIfReportable($throwable);
-            }
-        }));
-    }
-
-    public function getMaxAge(): int
-    {
-        $lastModified = $this->getLastModified()->diffInSeconds() |> intval(...);
-
-        $ttl = $this->getTtl();
-
-        return max(0, $ttl - $lastModified);
+        defer(fn () => rescue($this->store(...), static function (Throwable $throwable): void {
+            FaviconException::reportIfReportable($throwable);
+        }, false));
     }
 
     protected function getFreshLastModified(): ?CarbonInterface

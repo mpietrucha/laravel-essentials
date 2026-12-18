@@ -27,13 +27,11 @@ abstract class PackageServiceProvider extends SpatiePackageServiceProvider
         $this->configure($package);
     }
 
-    #[\Override]
     public function newPackage(): Package
     {
         return Package::make();
     }
 
-    #[\Override]
     protected function bootPackageViewSharedData(): static
     {
         parent::bootPackageViewSharedData();

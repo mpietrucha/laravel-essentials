@@ -12,13 +12,11 @@ class TouchStalePhasesCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $signature = 'essentials:touch-stale-phases';
 
     /**
      * @var string
      */
-    #[\Override]
     protected $description = 'Touch phases whose status has changed since last updated_at';
 
     public function handle(): void

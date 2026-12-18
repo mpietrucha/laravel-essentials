@@ -15,8 +15,6 @@ class FaviconProviderException extends FaviconException
             static::usePrevious($previous);
         }
 
-        $faviconProviderName = $faviconProvider->getName();
-
-        static::throw('Favicon provider `%s` is unavailable', $faviconProviderName);
+        static::throw('Favicon provider `%s` is unavailable', $faviconProvider->getName());
     }
 }

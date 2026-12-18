@@ -2,37 +2,46 @@
 
 namespace Mpietrucha\Laravel\Essentials\Favicon\Concerns;
 
-use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
+use Mpietrucha\Laravel\Essentials\Favicon;
 use Mpietrucha\Laravel\Essentials\Favicon\FallbackFavicon;
 
 /**
  * @internal
+ *
+ * @phpstan-require-extends Favicon
  */
 trait HasFallback
 {
-    protected ?string $fallbackPath = null;
+    protected ?string $fallbackAbsolutePath = null;
 
-    public function setFallbackPath(string $fallbackPath): static
+    public static function setDefaultFallbackAbsolutePath(string $defaultFallbackAbsolutePath): void
     {
-        $this->fallbackPath = $fallbackPath;
+        FallbackFavicon::setDefaultAbsolutePath($defaultFallbackAbsolutePath);
+    }
+
+    public static function getDefaultFallbackAbsolutePath(): string
+    {
+        return FallbackFavicon::getDefaultAbsolutePath();
+    }
+
+    public function setFallbackAbsolutePath(string $fallbackAbsolutePath): static
+    {
+        $this->fallbackAbsolutePath = $fallbackAbsolutePath;
 
         return $this;
     }
 
-    public function getFallbackPath(): string
+    public function getFallbackAbsolutePath(): string
     {
-        if ($fallbackPath = $this->fallbackPath) {
-            return $fallbackPath;
-        }
-
-        /** @var null|string $fallbackPath */
-        $fallbackPath = config('essentials.favicon.fallback.path');
-
-        return $this->fallbackPath = $fallbackPath ?? FallbackFavicon::getDefaultFallbackPath();
+        return $this->fallbackAbsolutePath ?? static::getDefaultFallbackAbsolutePath();
     }
 
-    public function getFallback(): FaviconInterface
+    public function getFallback(): FallbackFavicon
     {
-        return $this->getFallbackPath() |> FallbackFavicon::get(...);
+        $fallback = $this->getFallbackAbsolutePath() |> FallbackFavicon::getInstance(...);
+
+        $fallback->setSize((int) $this->getSize());
+
+        return $this->getAllowedSizes() |> $fallback->setAllowedSizes(...);
     }
 }

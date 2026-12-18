@@ -2,50 +2,53 @@
 
 namespace Mpietrucha\Laravel\Essentials\Favicon\Concerns;
 
-use Mpietrucha\Laravel\Essentials\Validation\Rules\Domain;
 use Mpietrucha\Support\Exceptions\RuntimeException;
 use Mpietrucha\Support\Str;
 
+/**
+ * @internal
+ */
 trait HasDomain
 {
     use Flushable;
 
+    protected ?string $rawDomain = null;
+
     protected ?string $domain = null;
-
-    public static function normalizeDomain(string $domain): string
-    {
-        $domain = Str::lower($domain);
-
-        $domain = Str::chopStart($domain, 'http://');
-
-        $domain = Str::chopStart($domain, 'https://');
-
-        return Str::before(Str::chopStart($domain, 'www.'), Str::slash());
-    }
 
     public function setDomain(string $domain): static
     {
-        $this->domain = static::normalizeDomain($domain);
+        $this->rawDomain = $domain;
 
         return $this->flush();
     }
 
     public function getDomain(): string
     {
-        if ($this->domain === null) {
+        if ($this->rawDomain === null) {
             RuntimeException::throw('Domain is not set, call `%s::setDomain()` first', get_called_class());
         }
 
-        return $this->domain;
+        if ($domain = $this->domain) {
+            return $domain;
+        }
+
+        return $this->domain = $this->getNormalizedDomain();
     }
 
-    public function domainIsValid(): bool
+    protected function flushHasDomain(): void
     {
-        return $this->getDomain() |> Domain::compatible(...);
+        $this->domain = null;
     }
 
-    final public function domainIsInvalid(): bool
+    protected function getNormalizedDomain(): string
     {
-        return ! $this->domainIsValid();
+        $domain = (string) $this->rawDomain |> Str::lower(...);
+
+        $domain = Str::chopStart($domain, 'http://');
+
+        $domain = Str::chopStart($domain, 'https://');
+
+        return Str::before(Str::chopStart($domain, 'www.'), Str::slash());
     }
 }

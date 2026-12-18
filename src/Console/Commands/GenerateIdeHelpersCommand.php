@@ -16,13 +16,11 @@ class GenerateIdeHelpersCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $signature = 'essentials:generate-ide-helpers';
 
     /**
      * @var string
      */
-    #[\Override]
     protected $description = 'Generate IDE helpers';
 
     public function handle(): void

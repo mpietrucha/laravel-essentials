@@ -3,26 +3,33 @@
 namespace Mpietrucha\Laravel\Essentials\Favicon\Concerns;
 
 use League\MimeTypeDetection\FinfoMimeTypeDetector;
-use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
 use Mpietrucha\Support\Str;
 
 /**
  * @internal
- *
- * @phpstan-require-implements FaviconInterface
  */
-trait InteractsWithContent
+trait HasContent
 {
-    public static function getMissingContent(): string
+    public static function getFallbackContent(): string
     {
         return Str::none();
+    }
+
+    public static function getFallbackContentType(): string
+    {
+        return 'application/octet-stream';
+    }
+
+    public function getContent(): string
+    {
+        return static::getFallbackContent();
     }
 
     public function getContentType(): string
     {
         $contentType = $this->getContent() |> new FinfoMimeTypeDetector()->detectMimeTypeFromBuffer(...);
 
-        return $contentType ?? 'application/octet-stream';
+        return $contentType ?? static::getFallbackContentType();
     }
 
     public function getContentLength(): string

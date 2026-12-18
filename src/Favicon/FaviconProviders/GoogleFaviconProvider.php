@@ -12,19 +12,24 @@ use Mpietrucha\Laravel\Essentials\Favicon\FaviconProvider;
 
 class GoogleFaviconProvider extends FaviconProvider
 {
+    public function getSize(): int
+    {
+        return 256;
+    }
+
     public function getRequestUrl(): string
     {
         return 'https://www.google.com/s2/favicons';
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, int|string>
      */
     public function getRequestQuery(string $domain): array
     {
         return [
-            'sz' => 256,
             'domain' => $domain,
+            'sz' => $this->getSize(),
         ];
     }
 

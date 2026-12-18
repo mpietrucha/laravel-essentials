@@ -20,7 +20,6 @@ class GenerateColorsCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $signature = 'essentials:generate-colors
                             {--enum=App\Enums\Color : The Color enum class to generate CSS variables from}
                             {--output=css/colors.css : The resource file to write the generated CSS to}';
@@ -28,16 +27,16 @@ class GenerateColorsCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $description = 'Generate CSS color variables';
 
     public function handle(): void
     {
-        $css = $this->getEnumCollection()->map(static function (BackedEnum $backedEnum): string {
+        $css = $this->getBackedEnums()->map(static function (BackedEnum $backedEnum): string {
             $name = $backedEnum->name |> Str::kebab(...);
 
             $value = $backedEnum->value;
 
+            /** @var string */
             return sprintf('--color-%s: %s', $name, $value);
         })->pipe($this->join(...));
 
@@ -52,7 +51,7 @@ class GenerateColorsCommand extends Command
     }
 
     /**
-     * @param  Collection<int, non-falsy-string>  $colors
+     * @param  Collection<int, string>  $colors
      */
     protected function join(Collection $colors): string
     {
@@ -64,7 +63,7 @@ class GenerateColorsCommand extends Command
     /**
      * @return BackedEnumCollection
      */
-    protected function getEnumCollection(): Collection
+    protected function getBackedEnums(): Collection
     {
         /** @var string $enum */
         $enum = $this->option('enum');

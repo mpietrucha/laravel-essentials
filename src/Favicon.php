@@ -2,65 +2,65 @@
 
 namespace Mpietrucha\Laravel\Essentials;
 
+use Mpietrucha\Laravel\Essentials\Favicon\AbstractFavicon;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasDomain;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFallback;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFaviconProvider;
+use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFilename;
 use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasFilesystem;
-use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithContent;
-use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithThrottle;
-use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithTime;
-use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
+use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasLastModified;
+use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasThrottle;
+use Mpietrucha\Laravel\Essentials\Favicon\Concerns\HasTtl;
 use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\FaviconProviderException;
 use Mpietrucha\Laravel\Essentials\Favicon\Exceptions\ThrottledFaviconException;
-use Mpietrucha\Support\Concerns\Makeable;
 use Mpietrucha\Support\Filesystem\Path;
 use Mpietrucha\Support\Str;
 
-class Favicon implements FaviconInterface
+class Favicon extends AbstractFavicon
 {
     use HasDomain;
     use HasFallback;
     use HasFaviconProvider;
+    use HasFilename;
     use HasFilesystem;
-    use InteractsWithContent;
-    use InteractsWithThrottle;
-    use InteractsWithTime;
-    use Makeable;
-
-    protected ?string $filename = null;
+    use HasLastModified;
+    use HasThrottle;
+    use HasTtl;
 
     protected ?string $relativePath = null;
 
     protected ?string $content = null;
 
-    public static function for(string $domain): static
+    public static function for(string $domain, ?int $size = null): static
     {
         $favicon = static::make();
+
+        if (is_int($size)) {
+            $favicon->setSize($size);
+        }
 
         return $favicon->setDomain($domain);
     }
 
     public function flush(): static
     {
+        parent::flush();
+
         $this->content = null;
-        $this->filename = null;
         $this->relativePath = null;
-        $this->lastModified = null;
+
+        $this->flushHasFilename();
+        $this->flushHasDomain();
+        $this->flushHasLastModified();
 
         return $this;
     }
 
-    public function getFilename(): string
+    public function getSize(): ?int
     {
-        if ($filename = $this->filename) {
-            return $filename;
-        }
+        $size = parent::getSize();
 
-        $faviconProviderName = $this->getFaviconProvider()->getName();
-
-        $domain = $this->getDomain();
-
-        return $this->filename = Qualifier::hash($faviconProviderName, $domain);
+        return $size && $size >= $this->getFaviconProvider()->getSize() ? null : $size;
     }
 
     public function getRelativePath(): string
@@ -72,25 +72,57 @@ class Favicon implements FaviconInterface
         return $this->relativePath = $this->getFilename() |> Path::shard(...);
     }
 
+    public function getMaxAge(): int
+    {
+        $lastModified = $this->getLastModified()->diffInSeconds() |> intval(...);
+
+        $ttl = $this->getTtl();
+
+        return max(0, $ttl - $lastModified);
+    }
+
     public function getContent(): string
     {
         if ($content = $this->content) {
             return $content;
         }
 
-        $this->getLastModified();
+        $content = $this->getFreshContent();
+
+        return $this->content = match (true) {
+            $content === static::getFallbackContent() => $this->getFallback()->getContent(),
+            default => $content,
+        };
+    }
+
+    protected function getFreshContent(): string
+    {
+        $this->bootstrapHasLastModified();
 
         $content = $this->getRelativePath() |> $this->getFilesystem()->get(...);
 
-        if ($content === static::getMissingContent()) {
-            $content = null;
+        return (string) $content;
+    }
+
+    protected function shouldResizeContent(string $content): bool
+    {
+        if ($content === static::getFallbackContent()) {
+            return false;
         }
 
-        return $this->content = $content ?? $this->getFallback()->getContent();
+        return parent::shouldResizeContent($content);
     }
 
     protected function store(): void
     {
+        if ($this->shouldResize()) {
+            $favicon = $this->clone()->withMaxSize();
+
+            $favicon->getFreshContent() |> $this->resize(...) |> $this->write(...);
+
+            return;
+        }
+
         if ($this->isFaviconProviderThrottled()) {
             ThrottledFaviconException::provider($this);
         }
@@ -103,13 +135,27 @@ class Favicon implements FaviconInterface
             throw $faviconProviderException;
         }
 
-        $relativePath = $this->getRelativePath();
+        if ($faviconStream === null) {
+            static::getFallbackContent() |> $this->write(...);
 
-        $temporaryPath = Qualifier::build(Str::random(), $relativePath);
+            return;
+        }
 
+        $this->write($faviconStream);
+    }
+
+    /**
+     * @param  string|resource  $content
+     */
+    protected function write(mixed $content): void
+    {
         $filesystem = $this->getFilesystem();
 
-        $filesystem->put($temporaryPath, $faviconStream ?? static::getMissingContent());
+        $relativePath = $this->getRelativePath();
+
+        $temporaryPath = Qualifier::hash(Str::random(), $relativePath);
+
+        $filesystem->put($temporaryPath, $content);
 
         $filesystem->move($temporaryPath, $relativePath);
     }

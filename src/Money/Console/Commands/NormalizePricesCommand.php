@@ -15,14 +15,12 @@ class NormalizePricesCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $signature = 'essentials:normalize-prices
                             {directories?* : Directories to scan for models}';
 
     /**
      * @var string
      */
-    #[\Override]
     protected $description = 'Normalize prices for all models with HasPrice traits';
 
     public function handle(): void

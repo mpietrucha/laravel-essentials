@@ -12,6 +12,8 @@ interface FaviconProviderInterface
 
     public function getName(): string;
 
+    public function getSize(): int;
+
     /**
      * @return null|resource
      *

@@ -36,7 +36,6 @@ class Quota extends Phase
         return config()->string('essentials.money.discounts.quota.model');
     }
 
-    #[\Override]
     public function getTable(): string
     {
         return config()->string('essentials.money.discounts.quota.table');
@@ -82,7 +81,6 @@ class Quota extends Phase
         return $this->limit_used >= $this->limit;
     }
 
-    #[\Override]
     public function isActive(): bool
     {
         return $this->isAvailable() && parent::isActive();
@@ -138,7 +136,6 @@ class Quota extends Phase
      * @param  Builder<static>  $builder
      */
     #[Scope]
-    #[\Override]
     protected function active(Builder $builder): void
     {
         parent::active($builder);
@@ -146,7 +143,6 @@ class Quota extends Phase
         $builder->available();
     }
 
-    #[\Override]
     protected static function booted(): void
     {
         static::saving(static function (self $model): void {

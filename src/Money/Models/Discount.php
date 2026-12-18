@@ -69,7 +69,6 @@ class Discount extends Phase
         return 'discountable';
     }
 
-    #[\Override]
     public function getTable(): string
     {
         return config()->string('essentials.money.discounts.discount.table');
@@ -91,13 +90,11 @@ class Discount extends Phase
         return Quota::getModel() |> $this->belongsTo(...);
     }
 
-    #[\Override]
     public function isValid(): bool
     {
         return $this->price !== null || $this->discount_percentage !== null;
     }
 
-    #[\Override]
     public function isFinished(): bool
     {
         if (parent::isFinished()) {
@@ -107,7 +104,6 @@ class Discount extends Phase
         return $this->getQuotaRelation()?->isFinished() ?? false;
     }
 
-    #[\Override]
     public function isActive(): bool
     {
         if (parent::isActive() === false) {
@@ -117,7 +113,6 @@ class Discount extends Phase
         return $this->getQuotaRelation()?->isActive() ?? true;
     }
 
-    #[\Override]
     public function isScheduled(): bool
     {
         if (parent::isScheduled()) {
@@ -275,7 +270,6 @@ class Discount extends Phase
      * @param  Builder<static>  $builder
      */
     #[Scope]
-    #[\Override]
     protected function finished(Builder $builder, bool $withQuota = true): void
     {
         $builder->where(static function (Builder $builder): void {
@@ -296,7 +290,6 @@ class Discount extends Phase
      * @param  Builder<static>  $builder
      */
     #[Scope]
-    #[\Override]
     protected function active(Builder $builder, bool $withQuota = true): void
     {
         parent::active($builder);
@@ -321,7 +314,6 @@ class Discount extends Phase
      * @param  Builder<static>  $builder
      */
     #[Scope]
-    #[\Override]
     protected function scheduled(Builder $builder, bool $withQuota = true): void
     {
         $builder->where(static function (Builder $builder): void {

@@ -21,7 +21,6 @@ class SyncTranslationsCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $signature = 'essentials:sync-translations';
 
     /**
@@ -32,12 +31,11 @@ class SyncTranslationsCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $description = 'Synchronize file translations into database';
 
     public function handle(): void
     {
-        $this->syncLanguage(...) |> $this->getLocaleCollection()->each(...);
+        $this->syncLanguage(...) |> $this->getLanguages()->each(...);
 
         $syncedLanguageKeys = $this->getLanguageLines()
             ->filter
@@ -143,7 +141,7 @@ class SyncTranslationsCommand extends Command
     /**
      * @return Collection<int, LocaleInterface>
      */
-    protected function getLocaleCollection(): Collection
+    protected function getLanguages(): Collection
     {
         $localeEnum = Locale::enum();
 

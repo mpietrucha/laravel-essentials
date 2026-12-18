@@ -12,13 +12,11 @@ class ClearMixinCacheCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $signature = 'essentials:clear-mixin-cache';
 
     /**
      * @var string
      */
-    #[\Override]
     protected $description = 'Clear all generated mixin cache files';
 
     public function handle(): void

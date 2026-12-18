@@ -11,9 +11,16 @@ use Mpietrucha\Support\Arr;
  */
 trait HasFilesystem
 {
+    use Flushable;
+
     protected ?Filesystem $filesystem = null;
 
     protected static ?Filesystem $defaultFilesystem = null;
+
+    public static function setDefaultFilesystem(Filesystem $defaultFilesystem): void
+    {
+        static::$defaultFilesystem = $defaultFilesystem;
+    }
 
     public static function getDefaultFilesystem(): Filesystem
     {
@@ -32,7 +39,7 @@ trait HasFilesystem
     {
         $this->filesystem = $filesystem;
 
-        return $this;
+        return $this->flush();
     }
 
     public function getFilesystem(): Filesystem

@@ -24,6 +24,8 @@ return [
             'root' => storage_path('app/favicons'),
         ],
 
+        'sizes' => [16, 32, 64, 128, 256, 512],
+
         'ttl' => (int) env('ESSENTIALS_FAVICON_TTL', 60 * 60 * 24 * 7),
         'throttle' => (int) env('ESSENTIALS_FAVICON_THROTTLE', 60 * 5),
 

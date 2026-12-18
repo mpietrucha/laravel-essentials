@@ -20,7 +20,6 @@ class GenerateMixinAnalyzersCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $signature = 'essentials:generate-mixin-analyzers
                             {--directory=phpstan/cache : The output directory for generated analyzer files}
                             {--cwd= : The current working directory used for generating analyzers}
@@ -29,7 +28,6 @@ class GenerateMixinAnalyzersCommand extends Command
     /**
      * @var string
      */
-    #[\Override]
     protected $description = 'Generate PHPStan analyzer files for registered mixins';
 
     protected ?string $outputDirectory = null;

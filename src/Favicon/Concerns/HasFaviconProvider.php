@@ -16,6 +16,11 @@ trait HasFaviconProvider
 
     protected static ?FaviconProviderInterface $defaultFaviconProvider = null;
 
+    public static function setDefaultFaviconProvider(FaviconProviderInterface $defaultFaviconProvider): void
+    {
+        static::$defaultFaviconProvider = $defaultFaviconProvider;
+    }
+
     public static function getDefaultFaviconProvider(): FaviconProviderInterface
     {
         if (static::$defaultFaviconProvider instanceof FaviconProviderInterface) {

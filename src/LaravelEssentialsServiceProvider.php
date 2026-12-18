@@ -17,6 +17,7 @@ use Mpietrucha\Laravel\Essentials\Auth\CachedEloquentUserProvider;
 use Mpietrucha\Laravel\Essentials\Console\Commands\GenerateIdeHelpersCommand;
 use Mpietrucha\Laravel\Essentials\Console\Commands\LintCommand;
 use Mpietrucha\Laravel\Essentials\Eloquent\Models\UniversalMorphRepository;
+use Mpietrucha\Laravel\Essentials\Favicon\Console\Commands\ClearFaviconsCommand;
 use Mpietrucha\Laravel\Essentials\Macro\Console\Commands\ClearMixinCacheCommand;
 use Mpietrucha\Laravel\Essentials\Macro\Console\Commands\GenerateMixinAnalyzersCommand;
 use Mpietrucha\Laravel\Essentials\Mixins\BlueprintMixin;
@@ -60,6 +61,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
 
         $package->hasConsoleCommands([
             LintCommand::class,
+            ClearFaviconsCommand::class,
             ClearMixinCacheCommand::class,
             NormalizePricesCommand::class,
             SyncTranslationsCommand::class,

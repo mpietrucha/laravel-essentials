@@ -5,20 +5,15 @@ namespace Mpietrucha\Laravel\Essentials\Favicon;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
-use Mpietrucha\Laravel\Essentials\Favicon\Concerns\InteractsWithContent;
-use Mpietrucha\Laravel\Essentials\Favicon\Contracts\FaviconInterface;
-use Mpietrucha\Support\Concerns\Makeable;
 use Mpietrucha\Support\Filesystem;
 use Mpietrucha\Support\Filesystem\Path;
 
 /**
- * @phpstan-type FallbackFaviconCollection Collection<string, static>
+ * @phpstan-type InstanceCollection Collection<string, static>
+ * @phpstan-type ResizedContentCollection Collection<string, string>
  */
-class FallbackFavicon implements FaviconInterface
+class FallbackFavicon extends AbstractFavicon
 {
-    use InteractsWithContent;
-    use Makeable;
-
     protected ?int $maxAge = null;
 
     protected ?DateTimeInterface $lastModified = null;
@@ -26,32 +21,85 @@ class FallbackFavicon implements FaviconInterface
     protected ?string $content = null;
 
     /**
-     * @var null|FallbackFaviconCollection
+     * @var null|ResizedContentCollection
      */
-    protected static ?Collection $fallbacks = null;
+    protected ?Collection $resizedContents = null;
 
-    public function __construct(protected string $fallbackPath)
+    protected static ?int $defaultMaxAge = null;
+
+    protected static ?string $defaultAbsolutePath = null;
+
+    protected static string $embeddedRelativePath = 'resources/images/favicon-placeholder.png';
+
+    /**
+     * @var null|InstanceCollection
+     */
+    protected static ?Collection $instances = null;
+
+    public function __construct(protected ?string $absolutePath = null)
     {
     }
 
-    public static function get(string $fallbackPath): static
+    public static function setDefaultMaxAge(int $defaultMaxAge): void
     {
-        $fallbacks = static::getFallbacks();
+        static::$defaultMaxAge = $defaultMaxAge;
+    }
 
-        $fallback = $fallbacks->get($fallbackPath);
+    public static function setDefaultAbsolutePath(string $defaultAbsolutePath): void
+    {
+        static::$defaultAbsolutePath = $defaultAbsolutePath;
+    }
 
-        if ($fallback) {
-            return $fallback;
+    public static function getDefaultMaxAge(): int
+    {
+        if (static::$defaultMaxAge |> is_int(...)) {
+            /** @var int */
+            return static::$defaultMaxAge;
         }
 
-        $fallbacks->put($fallbackPath, $fallback = static::make($fallbackPath));
+        $defaultMaxAge = config('essentials.favicon.fallback.max_age');
 
-        return $fallback;
+        if (! is_int($defaultMaxAge)) {
+            $defaultMaxAge = 0;
+        }
+
+        return static::$defaultMaxAge = $defaultMaxAge;
     }
 
-    public static function getDefaultFallbackPath(): string
+    public static function getDefaultAbsolutePath(): string
     {
-        return Path::build('resources/images/favicon-placeholder.png', Path::directory(__DIR__, 2));
+        if ($defaultAbsolutePath = static::$defaultAbsolutePath) {
+            return $defaultAbsolutePath;
+        }
+
+        $defaultAbsolutePath = config('essentials.favicon.fallback.path');
+
+        if (! is_string($defaultAbsolutePath)) {
+            $defaultAbsolutePath = null;
+        }
+
+        return static::$defaultAbsolutePath = $defaultAbsolutePath ?? static::getEmbeddedAbsolutePath();
+    }
+
+    public static function getEmbeddedRelativePath(): string
+    {
+        return static::$embeddedRelativePath;
+    }
+
+    public static function getEmbeddedAbsolutePath(): string
+    {
+        $embeddedRelativePath = static::getEmbeddedRelativePath();
+
+        $packageDirectory = Path::directory(__DIR__, 2);
+
+        return Path::build($embeddedRelativePath, $packageDirectory);
+    }
+
+    public static function getInstance(?string $absolutePath = null): static
+    {
+        $instanceKey = (string) $absolutePath;
+
+        return static::getInstances()->getOrPut($instanceKey, static fn (): self => static::make($absolutePath));
     }
 
     public function setMaxAge(int $maxAge): static
@@ -61,9 +109,16 @@ class FallbackFavicon implements FaviconInterface
         return $this;
     }
 
-    public function getFallbackPath(): string
+    public function getAbsolutePath(): string
     {
-        return $this->fallbackPath;
+        return $this->absolutePath ?? static::getDefaultAbsolutePath();
+    }
+
+    public function getMaxAge(): int
+    {
+        $maxAge = $this->maxAge ?? static::getDefaultMaxAge();
+
+        return max(0, $maxAge);
     }
 
     public function getLastModified(): DateTimeInterface
@@ -72,34 +127,54 @@ class FallbackFavicon implements FaviconInterface
             return $this->lastModified;
         }
 
-        $lastModified = $this->getFallbackPath() |> Filesystem::lastModified(...);
+        $absolutePath = $this->getAbsolutePath();
 
-        return $this->lastModified = Date::createFromTimestamp($lastModified);
-    }
-
-    public function getMaxAge(): int
-    {
-        return $this->maxAge ?? config()->integer('essentials.favicon.fallback.max_age');
+        return $this->lastModified = Filesystem::lastModified($absolutePath) |> Date::createFromTimestamp(...);
     }
 
     public function getContent(): string
+    {
+        $content = $this->getOriginalContent();
+
+        if (! $this->shouldResize()) {
+            return $content;
+        }
+
+        $contentKey = (string) $this->getSize();
+
+        return $this->getResizedContents()->getOrPut($contentKey, fn (): string => $this->resize($content));
+    }
+
+    protected function getOriginalContent(): string
     {
         if ($content = $this->content) {
             return $content;
         }
 
-        return $this->content = $this->getFallbackPath() |> Filesystem::get(...);
+        return $this->content = $this->getAbsolutePath() |> Filesystem::get(...);
     }
 
     /**
-     * @return FallbackFaviconCollection
+     * @return ResizedContentCollection
      */
-    protected static function getFallbacks(): Collection
+    protected function getResizedContents(): Collection
     {
-        if (static::$fallbacks instanceof Collection) {
-            return static::$fallbacks;
+        if ($this->resizedContents instanceof Collection) {
+            return $this->resizedContents;
         }
 
-        return static::$fallbacks = Collection::make();
+        return $this->resizedContents = Collection::make();
+    }
+
+    /**
+     * @return InstanceCollection
+     */
+    protected static function getInstances(): Collection
+    {
+        if (static::$instances instanceof Collection) {
+            return static::$instances;
+        }
+
+        return static::$instances = Collection::make();
     }
 }

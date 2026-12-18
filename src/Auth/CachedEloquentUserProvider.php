@@ -17,7 +17,6 @@ class CachedEloquentUserProvider extends EloquentUserProvider
         $this->flushCache(...) |> $model::deleted(...);
     }
 
-    #[\Override]
     public function retrieveById(mixed $identifier): ?Authenticatable
     {
         $cacheKey = $this->getCacheKey($identifier);
