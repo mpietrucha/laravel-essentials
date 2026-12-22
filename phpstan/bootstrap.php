@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+require_once getcwd() . '/vendor/autoload.php';
+
 use Illuminate\Support\Facades\Artisan;
+use Mpietrucha\Laravel\Essentials\Console\Commands\GenerateIdeHelpersCommand;
+use Mpietrucha\Laravel\Essentials\Macro\Console\Commands\GenerateMixinAnalyzersCommand;
 use Mpietrucha\PHPStan\Cache;
 use Mpietrucha\PHPStan\ClearResultCache;
 use Mpietrucha\PHPStan\GenerateIdeHelpers;
@@ -20,11 +24,13 @@ if (ClearResultCache::due()) {
 $lock = Lock::acquire();
 
 if (GenerateIdeHelpers::due()) {
-    Artisan::call('essentials:generate-ide-helpers');
+    Artisan::call(GenerateIdeHelpersCommand::class);
 }
 
 if (GenerateMixinAnalyzers::due()) {
-    Artisan::call('essentials:generate-mixin-analyzers');
+    Artisan::call(GenerateMixinAnalyzersCommand::class);
 }
+
+Cache::commit();
 
 $lock->release();

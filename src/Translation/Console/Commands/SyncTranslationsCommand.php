@@ -109,7 +109,6 @@ class SyncTranslationsCommand extends Command
         /** @var Collection<string, string> $fileTranslations */
         $fileTranslations = Collection::make($fileTranslations)
             ->dot()
-            /** @phpstan-ignore argument.type */
             ->ensure('string');
 
         $fileTranslations->each(function (string $value, string $languageKey) use ($fileGroup, $languageCode): void {

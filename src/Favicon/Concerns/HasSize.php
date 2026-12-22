@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Image;
  * @internal
  *
  * @phpstan-type AllowedSizes array<mixed>
+ * @phpstan-type MaxSize 0
  * @phpstan-type AllowedSize int<1, max>
  */
 trait HasSize
@@ -85,6 +86,9 @@ trait HasSize
         return static::$defaultSize = $defaultSize;
     }
 
+    /**
+     * @return MaxSize
+     */
     final public static function getMaxSizeIndicator(): int
     {
         return 0;
@@ -126,7 +130,6 @@ trait HasSize
     public function getSize(): ?int
     {
         if ($this->size |> is_int(...)) {
-            /** @var AllowedSize */
             return $this->size;
         }
 
@@ -159,7 +162,6 @@ trait HasSize
         $allowedSizes = $this->getAllowedSizes() |> Collection::make(...);
 
         if ($allowedSizes->isEmpty()) {
-            /** @var AllowedSize $size */
             return $size;
         }
 
@@ -184,7 +186,6 @@ trait HasSize
             return $content;
         }
 
-        /** @var AllowedSize $size */
         $size = $this->getSize();
 
         try {

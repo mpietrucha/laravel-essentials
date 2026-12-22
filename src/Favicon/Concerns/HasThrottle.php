@@ -61,9 +61,9 @@ trait HasThrottle
         return cache()->add($this->getDomainCacheKey(), true, $throttle);
     }
 
-    protected function isFaviconProviderThrottled(): bool
+    protected function releaseDomainThrottle(): void
     {
-        return $this->getFaviconProviderCacheKey() |> cache()->has(...);
+        $this->getDomainCacheKey() |> cache()->forget(...);
     }
 
     protected function throttleFaviconProvider(): void
@@ -75,6 +75,11 @@ trait HasThrottle
         }
 
         cache()->put($this->getFaviconProviderCacheKey(), true, $throttle);
+    }
+
+    protected function isFaviconProviderThrottled(): bool
+    {
+        return $this->getFaviconProviderCacheKey() |> cache()->has(...);
     }
 
     protected function getDomainCacheKey(): string

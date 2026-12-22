@@ -23,6 +23,8 @@ abstract class Laravel
             return;
         }
 
-        Path::build('vendor/larastan/larastan/bootstrap.php') |> Filesystem::requireOnce(...);
+        Path::cwd('vendor/larastan/larastan/bootstrap.php') |> Filesystem::requireOnce(...);
+
+        set_exception_handler(null);
     }
 }

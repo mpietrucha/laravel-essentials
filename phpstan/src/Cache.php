@@ -3,50 +3,84 @@
 namespace Mpietrucha\PHPStan;
 
 use Illuminate\Support\Collection;
-use Mpietrucha\Support\Concerns\UtilizableStrings;
 use Mpietrucha\Support\Filesystem;
 use Mpietrucha\Support\Filesystem\Path;
 use Mpietrucha\Support\Filesystem\Temporary;
+use Mpietrucha\Support\Filesystem\Touch;
+use Mpietrucha\Support\Str;
 use Throwable;
 
 /**
  * @internal
  *
- * @phpstan-type StorageCollection Collection<string, string>
+ * @phpstan-type StorageCollection Collection<int, string>
  */
 abstract class Cache
 {
-    use UtilizableStrings;
+    protected static ?string $storageFile = null;
+
+    protected static ?string $snapshot = null;
+
+    protected static bool $shouldCommit = false;
 
     /**
      * @var null|StorageCollection
      */
     protected static ?Collection $storage = null;
 
+    public static function setStorageFile(string $storageFile): void
+    {
+        static::$storageFile = $storageFile;
+    }
+
+    public static function setSnapshot(string $snapshot): void
+    {
+        static::$snapshot = $snapshot;
+    }
+
+    public static function getStorageFile(): string
+    {
+        if ($storageFile = static::$storageFile) {
+            return $storageFile;
+        }
+
+        return static::$storageFile = Temporary::file('phpstan-cache.json');
+    }
+
+    public static function getSnapshot(): string
+    {
+        if (static::$snapshot |> is_string(...)) {
+            return static::$snapshot;
+        }
+
+        try {
+            $snapshot = Path::cwd('composer.lock') |> Filesystem::hash(...);
+        } catch (Throwable) {
+            $snapshot = null;
+        }
+
+        return static::$snapshot = $snapshot ?: Str::none();
+    }
+
     public static function flush(): void
     {
         static::$storage = null;
 
-        static::file() |> Filesystem::delete(...);
+        static::getStorageFile() |> Filesystem::delete(...);
     }
 
-    public static function dirty(string $value): bool
+    public static function isDirty(string $value): bool
     {
-        /** @var null|string $indicator */
-        $indicator = static::utilize();
+        $snapshot = static::getSnapshot();
 
-        if ($indicator === null) {
-            return true;
-        }
-
-        if (static::storage()->doesntContain($indicator)) {
+        if (static::getStorage()->doesntContain($snapshot)) {
             static::flush();
 
-            static::synchronize($indicator);
+            static::record($snapshot);
         }
 
-        if (static::storage()->doesntContain($value)) {
-            static::synchronize($value);
+        if (static::getStorage()->doesntContain($value)) {
+            static::record($value);
 
             return true;
         }
@@ -54,41 +88,38 @@ abstract class Cache
         return false;
     }
 
-    protected static function synchronize(string $value): void
+    public static function commit(): void
     {
-        static::storage()->push($value);
+        if (! static::$shouldCommit) {
+            return;
+        }
 
-        $file = static::file();
+        static::$shouldCommit = false;
 
-        Filesystem::put($file, static::storage()->toJson());
+        Filesystem::put(static::getStorageFile(), static::getStorage()->toJson());
     }
 
-    protected static function file(): string
+    protected static function record(string $value): void
     {
-        return Temporary::file('phpstan-cache.json');
+        static::$shouldCommit = true;
+
+        static::getStorage()->push($value);
     }
 
     /**
      * @return StorageCollection
      */
-    protected static function storage(): Collection
+    protected static function getStorage(): Collection
     {
         if (static::$storage instanceof Collection) {
             return static::$storage;
         }
 
-        /** @var array<string, string> $storage */
-        $storage = static::file() |> Filesystem::json(...);
+        $storageFile = static::getStorageFile() |> Touch::file(...);
+
+        /** @var array<int, string> $storage */
+        $storage = Filesystem::json($storageFile);
 
         return static::$storage = Collection::make($storage);
-    }
-
-    protected static function hydrate(): ?string
-    {
-        try {
-            return Path::cwd('composer.lock') |> Filesystem::hash(...) ?: null;
-        } catch (Throwable) {
-            return null;
-        }
     }
 }

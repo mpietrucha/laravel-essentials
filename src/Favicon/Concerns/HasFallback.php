@@ -40,6 +40,8 @@ trait HasFallback
     {
         $fallback = $this->getFallbackAbsolutePath() |> FallbackFavicon::getInstance(...);
 
+        $this->getFaviconProvider()->getSize() |> $fallback->setMaxSize(...);
+
         $fallback->setSize((int) $this->getSize());
 
         return $this->getAllowedSizes() |> $fallback->setAllowedSizes(...);

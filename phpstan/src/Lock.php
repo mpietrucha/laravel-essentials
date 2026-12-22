@@ -23,6 +23,8 @@ abstract class Lock
 
         $lock->block($seconds);
 
+        register_shutdown_function(static fn () => $lock->release());
+
         return $lock;
     }
 

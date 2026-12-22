@@ -119,8 +119,8 @@ class ClearFaviconsCommand extends Command
             return Favicon::getMaxSizeIndicator();
         }
 
-        if (! is_numeric($size)) {
-            sprintf('Size must be a number or `%s`.', $maxSizeFileIndicator) |> $this->fail(...);
+        if (filter_var($size, FILTER_VALIDATE_INT) === false || $size <= 0) {
+            sprintf('Size must be a positive integer or `%s`.', $maxSizeFileIndicator) |> $this->fail(...);
         }
 
         return (int) $size;

@@ -11,6 +11,7 @@ use Mpietrucha\Support\Concerns\Compatible;
 use Mpietrucha\Support\Concerns\Makeable;
 use Mpietrucha\Support\Exceptions\InvalidArgumentException;
 use Mpietrucha\Support\Filesystem;
+use Mpietrucha\Support\Filesystem\Path;
 use Mpietrucha\Support\Filesystem\Temporary;
 use Mpietrucha\Support\Filesystem\Touch;
 use Mpietrucha\Support\Reflection;
@@ -63,9 +64,9 @@ class Mixin
         $file = Temporary::path(ClassNamespace::toFile($handler), 'laravel.mixins');
 
         if (Filesystem::unexists($file)) {
-            Touch::file($file);
+            Path::directory($file) |> Touch::directory(...);
 
-            Filesystem::put($file, MixinExpression::render($handler));
+            Filesystem::replace($file, MixinExpression::render($handler));
         }
 
         return Filesystem::requireOnce($file) |> static::make(...);

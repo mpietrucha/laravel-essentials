@@ -19,6 +19,6 @@ abstract class GenerateMixinAnalyzers
             return false;
         }
 
-        return $mixins->toJson() |> md5(...) |> Cache::dirty(...);
+        return $mixins->toJson() |> md5(...) |> Cache::isDirty(...);
     }
 }

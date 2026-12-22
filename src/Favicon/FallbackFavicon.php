@@ -5,31 +5,29 @@ namespace Mpietrucha\Laravel\Essentials\Favicon;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
+use Mpietrucha\Laravel\Essentials\Favicon\Fallback\Concerns\HasCache;
+use Mpietrucha\Laravel\Essentials\Favicon\Fallback\Concerns\HasDefaultAbsolutePath;
+use Mpietrucha\Laravel\Essentials\Favicon\Fallback\Concerns\HasMaxAge;
+use Mpietrucha\Laravel\Essentials\Favicon\Fallback\Concerns\HasMaxSize;
 use Mpietrucha\Support\Filesystem;
-use Mpietrucha\Support\Filesystem\Path;
 
 /**
  * @phpstan-type InstanceCollection Collection<string, static>
- * @phpstan-type ResizedContentCollection Collection<string, string>
+ * @phpstan-type ContentCollection Collection<int, string>
  */
 class FallbackFavicon extends AbstractFavicon
 {
-    protected ?int $maxAge = null;
-
-    protected ?DateTimeInterface $lastModified = null;
-
-    protected ?string $content = null;
+    use HasCache;
+    use HasDefaultAbsolutePath;
+    use HasMaxAge;
+    use HasMaxSize;
 
     /**
-     * @var null|ResizedContentCollection
+     * @var null|ContentCollection
      */
-    protected ?Collection $resizedContents = null;
+    protected ?Collection $contents = null;
 
-    protected static ?int $defaultMaxAge = null;
-
-    protected static ?string $defaultAbsolutePath = null;
-
-    protected static string $embeddedRelativePath = 'resources/images/favicon-placeholder.png';
+    protected ?DateTimeInterface $lastModified = null;
 
     /**
      * @var null|InstanceCollection
@@ -40,61 +38,6 @@ class FallbackFavicon extends AbstractFavicon
     {
     }
 
-    public static function setDefaultMaxAge(int $defaultMaxAge): void
-    {
-        static::$defaultMaxAge = $defaultMaxAge;
-    }
-
-    public static function setDefaultAbsolutePath(string $defaultAbsolutePath): void
-    {
-        static::$defaultAbsolutePath = $defaultAbsolutePath;
-    }
-
-    public static function getDefaultMaxAge(): int
-    {
-        if (static::$defaultMaxAge |> is_int(...)) {
-            /** @var int */
-            return static::$defaultMaxAge;
-        }
-
-        $defaultMaxAge = config('essentials.favicon.fallback.max_age');
-
-        if (! is_int($defaultMaxAge)) {
-            $defaultMaxAge = 0;
-        }
-
-        return static::$defaultMaxAge = $defaultMaxAge;
-    }
-
-    public static function getDefaultAbsolutePath(): string
-    {
-        if ($defaultAbsolutePath = static::$defaultAbsolutePath) {
-            return $defaultAbsolutePath;
-        }
-
-        $defaultAbsolutePath = config('essentials.favicon.fallback.path');
-
-        if (! is_string($defaultAbsolutePath)) {
-            $defaultAbsolutePath = null;
-        }
-
-        return static::$defaultAbsolutePath = $defaultAbsolutePath ?? static::getEmbeddedAbsolutePath();
-    }
-
-    public static function getEmbeddedRelativePath(): string
-    {
-        return static::$embeddedRelativePath;
-    }
-
-    public static function getEmbeddedAbsolutePath(): string
-    {
-        $embeddedRelativePath = static::getEmbeddedRelativePath();
-
-        $packageDirectory = Path::directory(__DIR__, 2);
-
-        return Path::build($embeddedRelativePath, $packageDirectory);
-    }
-
     public static function getInstance(?string $absolutePath = null): static
     {
         $instanceKey = (string) $absolutePath;
@@ -102,23 +45,23 @@ class FallbackFavicon extends AbstractFavicon
         return static::getInstances()->getOrPut($instanceKey, static fn (): self => static::make($absolutePath));
     }
 
-    public function setMaxAge(int $maxAge): static
+    public function flush(): static
     {
-        $this->maxAge = $maxAge;
+        parent::flush();
+
+        $this->flushHasCache();
 
         return $this;
+    }
+
+    public function setAbsolutePath(string $absolutePath): static
+    {
+        return static::getInstance($absolutePath);
     }
 
     public function getAbsolutePath(): string
     {
         return $this->absolutePath ?? static::getDefaultAbsolutePath();
-    }
-
-    public function getMaxAge(): int
-    {
-        $maxAge = $this->maxAge ?? static::getDefaultMaxAge();
-
-        return max(0, $maxAge);
     }
 
     public function getLastModified(): DateTimeInterface
@@ -132,38 +75,50 @@ class FallbackFavicon extends AbstractFavicon
         return $this->lastModified = Filesystem::lastModified($absolutePath) |> Date::createFromTimestamp(...);
     }
 
+    public function getSize(): ?int
+    {
+        return parent::getSize() ?? $this->getMaxSize();
+    }
+
     public function getContent(): string
     {
-        $content = $this->getOriginalContent();
-
         if (! $this->shouldResize()) {
-            return $content;
+            return $this->getOriginalContent();
         }
 
-        $contentKey = (string) $this->getSize();
+        /** @var int $size */
+        $size = $this->getSize();
 
-        return $this->getResizedContents()->getOrPut($contentKey, fn (): string => $this->resize($content));
+        return $this->getContents()->getOrPut($size, function (): string {
+            $cacheAbsolutePath = $this->getCacheAbsolutePath();
+
+            if (Filesystem::exists($cacheAbsolutePath)) {
+                return Filesystem::get($cacheAbsolutePath);
+            }
+
+            Filesystem::replace($cacheAbsolutePath, $content = $this->getOriginalContent() |> $this->resize(...));
+
+            return $content;
+        });
     }
 
     protected function getOriginalContent(): string
     {
-        if ($content = $this->content) {
-            return $content;
-        }
-
-        return $this->content = $this->getAbsolutePath() |> Filesystem::get(...);
+        return $this->getContents()->getOrPut(self::getMaxSizeIndicator(), function (): string {
+            return $this->getAbsolutePath() |> Filesystem::get(...);
+        });
     }
 
     /**
-     * @return ResizedContentCollection
+     * @return ContentCollection
      */
-    protected function getResizedContents(): Collection
+    protected function getContents(): Collection
     {
-        if ($this->resizedContents instanceof Collection) {
-            return $this->resizedContents;
+        if ($this->contents instanceof Collection) {
+            return $this->contents;
         }
 
-        return $this->resizedContents = Collection::make();
+        return $this->contents = Collection::make();
     }
 
     /**

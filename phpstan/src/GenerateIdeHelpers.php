@@ -15,16 +15,16 @@ abstract class GenerateIdeHelpers
 {
     public static function due(): bool
     {
-        if (! function_exists('uses_default_skeleton') || uses_default_skeleton()) {
+        if (function_exists('Orchestra\Testbench\uses_default_skeleton') && uses_default_skeleton()) {
             return false;
         }
 
-        $app = app_path() |> Filesystem::snapshot(...);
+        $snapshot = app_path() |> Filesystem::snapshot(...);
 
-        if ($app === null) {
+        if ($snapshot === null) {
             return false;
         }
 
-        return Cache::dirty($app);
+        return Cache::isDirty($snapshot);
     }
 }

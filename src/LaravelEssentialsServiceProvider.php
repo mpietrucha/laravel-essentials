@@ -158,7 +158,7 @@ class LaravelEssentialsServiceProvider extends PackageServiceProvider
     protected function extendCacheClearedCommand(): void
     {
         Event::listen('cache:cleared', static function (): void {
-            Artisan::call('essentials:clear-mixin-cache');
+            Artisan::call(ClearMixinCacheCommand::class);
 
             Temporary::flush();
         });

@@ -10,7 +10,7 @@ use Mpietrucha\Support\Arr;
 abstract class MixinProperty
 {
     /**
-     * @var array<mixed>
+     * @var array<string, mixed>
      */
     protected static array $properties = [];
 
@@ -21,19 +21,19 @@ abstract class MixinProperty
 
     public static function get(object $source, string $property): mixed
     {
-        $identifier = static::getPropertyIdentifier($source, $property);
+        $identifier = static::getIdentifier($source, $property);
 
         return Arr::get(static::$properties, $identifier);
     }
 
     public static function set(object $source, string $property, mixed $value): void
     {
-        $identifier = static::getPropertyIdentifier($source, $property);
+        $identifier = static::getIdentifier($source, $property);
 
         static::$properties[$identifier] = $value;
     }
 
-    protected static function getPropertyIdentifier(object $source, string $property): string
+    protected static function getIdentifier(object $source, string $property): string
     {
         $identifier = spl_object_hash($source);
 

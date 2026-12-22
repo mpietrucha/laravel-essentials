@@ -45,7 +45,13 @@ trait HasLastModified
                 ThrottledFaviconException::domain($this);
             }
 
-            $this->store();
+            try {
+                $this->store();
+            } catch (ThrottledFaviconException $throttledFaviconException) {
+                $this->releaseDomainThrottle();
+
+                throw $throttledFaviconException;
+            }
 
             $this->lastModified = $this->getFreshLastModified() ?? Date::now();
 
@@ -54,13 +60,21 @@ trait HasLastModified
 
         $this->lastModified = $lastModified;
 
-        if ($this->getMaxAge() || ! $this->acquireDomainThrottle()) {
+        if ($this->getMaxAge()) {
             return;
         }
 
-        defer(fn () => rescue($this->store(...), static function (Throwable $throwable): void {
-            FaviconException::reportIfReportable($throwable);
-        }, false));
+        if (! $this->acquireDomainThrottle()) {
+            return;
+        }
+
+        defer(function (): void {
+            try {
+                $this->store();
+            } catch (Throwable $throwable) {
+                FaviconException::reportIfReportable($throwable);
+            }
+        });
     }
 
     protected function getFreshLastModified(): ?CarbonInterface

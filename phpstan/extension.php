@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Number;
+use Mpietrucha\PHPStan\Bootstrap;
 use Mpietrucha\PHPStan\Command\ErrorFormatter\MixinErrorFormatter;
 use Mpietrucha\PHPStan\File\PHPStanCacheFileFinder;
 use Mpietrucha\PHPStan\Methods\IconExtension;
@@ -10,7 +11,8 @@ use Mpietrucha\PHPStan\Methods\MacroExtension;
 use Mpietrucha\PHPStan\ReturnTypes\FacadeExtension;
 use Mpietrucha\PHPStan\Types\FluentOfExtension;
 use Mpietrucha\PHPStan\Types\NumericGreaterThanZeroExtension;
-use Mpietrucha\Support\Filesystem\Path;
+
+Bootstrap::run();
 
 return [
     'services' => [
@@ -61,9 +63,6 @@ return [
         ],
         'scanDirectories' => [
             PHPStanCacheFileFinder::getCacheDirectory(),
-        ],
-        'bootstrapFiles' => [
-            Path::build('bootstrap.php', __DIR__),
         ],
     ],
 ];
